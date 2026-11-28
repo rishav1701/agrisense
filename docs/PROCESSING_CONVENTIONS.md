@@ -72,6 +72,8 @@ These notes support `T-P2-DE-002` and `T-P2-DE-003` research only. AOI-specific 
 - Preserve native grid/time resolution and source units. Convert accumulated quantities using documented interval semantics and unit conversions before water-balance use.
 - Aggregate to a declared local-day convention/time zone and document missing hours/days. Preserve provenance, band names and conversion code.
 - ERA5-Land is a coarse meteorological/reanalysis input (approximately 0.1° grid); resampling to a 10 m display grid does not create 10 m weather information. Do not present a simplified balance as direct soil-moisture measurement.
+- The Earth Engine `ECMWF/ERA5_LAND/DAILY_AGGR` catalog describes `_sum` flow bands as accumulated values carried by the following day's 00:00 UTC image, representing the preceding day; non-flow bands are daily means. It also warns that accumulated bands can contain negative or unusually high values from GRIB packing. Preserve the collection timestamp and accumulation interval, inspect questionable values, and document any quality handling. This is source semantics, not an approved local-day convention or a choice of ET₀ inputs. See the [Earth Engine ERA5-Land Daily Aggregates catalog](https://developers.google.com/earth-engine/datasets/catalog/ECMWF_ERA5_LAND_DAILY_AGGR).
+- The exact ERA5-Land bands, treatment of accumulated radiation/precipitation, wind-height conversion, vapor-pressure derivation, and UTC-versus-local-day convention remain open for Member A/Member B review under `DEC-06`. Do not derive or publish ET₀ until these are resolved and the required inputs are available.
 
 ## Spatial grid and study area
 
