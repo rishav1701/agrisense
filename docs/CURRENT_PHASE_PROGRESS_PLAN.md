@@ -34,9 +34,9 @@ The project has completed its P0 documentation baseline. It is currently in **P1
 
 ### Member A — Peter Livins (weather, water balance, geospatial)
 
-#### `T-P1-DE-001` — GEE setup and live probe (Blocked)
+#### `T-P1-DE-001` — GEE setup and live probe (Done)
 
-Installed `earthengine-api` 1.7.53 into the workspace-local `.venv`; the existing helper/probe are present. The project owner reports that an authorized Google Cloud project still needs to be set up/accessed, and this workspace has no `EE_PROJECT_ID`/`EE_PROJECT`. The live probe cannot run until an authorized project is available and local Earth Engine authentication is completed. Credentials remain local. The isolated install was attempted without network permission first and failed; it succeeded after the package-install permission review.
+Installed `earthengine-api` 1.7.53 into the workspace-local `.venv` and ran `scripts/verify_gee.py` using the shared project ID in `.env.example` and local authentication. Metadata access succeeded for Sentinel-1 GRD, Sentinel-2 SR Harmonized, and ERA5-Land Daily Aggregated. This verifies authenticated collection metadata access only; it does not verify AOI coverage or scientific suitability. Credentials remain local.
 
 #### Member A source/method review for handoffs (Partial; Member B concurrence pending)
 
