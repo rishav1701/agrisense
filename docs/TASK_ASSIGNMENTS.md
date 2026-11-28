@@ -276,6 +276,7 @@ Under the project owner's 2026-10-31 authorization, Rishav may proceed with soft
 - **Testing Requirements:** Unit test on synthetic arrays; verify model persistence (`joblib`) and inference reproducibility.
 - **Blockers:** Sourcing ground-truth labels (`DS-04`) for study area.
 - **Status (2026-10-29; review updated 2026-10-31):** Added the gated model adapter and optional scientific dependency set on `feat/T-P2-SC-002-scientific-foundation`. It requires declared label provenance, verified-label attestation, exact train/validation/test partition coverage with spatial groups isolated, and stable feature order. Synthetic-only software checks cover fitting, nodata, uncertainty semantics, and persistence. The project owner reports member approval to proceed with the software work and reviews. No study labels were used; production fit, scientific validation, and `CON-03` handoff remain open.
+- **Status (2026-11-28):** Completed a real-label, real-raster exploratory Random Forest fit using 156 feature-complete TGRAC point records and village-isolated train/validation/test groups. All five source classes occur in training, but validation/test support is Paddy-only; no accuracy metric or validated crop map is claimed. The current cache query returned 158 label records versus 159 in the earlier audit. The model manifest is local/ignored. Formal acceptance remains open because the satellite handoff is provisional and class support is inadequate for dependable multiclass claims.
 
 #### `T-P2-SC-003`: Time-Series Phenology Tracker & Inflection Extractor
 - **Objective:** Evaluate a documented time-series smoothing and transition-detection method against available crop-specific references. Inflection dates are estimates; do not equate a greenness peak directly with flowering without validation.
@@ -290,6 +291,7 @@ Under the project owner's 2026-10-31 authorization, Rishav may proceed with soft
 - **Testing Requirements:** Unit tests against ideal synthetic double-logistic curves and noisy time series.
 - **Blockers:** Region-specific crop calendar calibration (`DS-06`).
 - **Status (2026-11-26):** Added a method-neutral software utility that segments irregular series and returns generic local-polynomial slope/peak candidates only. Parameters are caller-supplied; it does not gap-fill, assign crop stages, or report confidence. Synthetic software tests pass. Full task acceptance remains open pending source-data handoff and locally supported crop-stage calibration/validation.
+- **Status (2026-11-28):** No source-backed Jurala/Kharif 2021 crop-stage observations or sowing/transplanting dates were available. TGRAC layer-8 labels identify crops only. Calibration and stage assignment remain blocked; generic curve candidates must not be reported as crop-stage estimates.
 
 #### `T-P2-SC-004`: Growth-Stage-Aware Moisture-Stress Detector
 - **Objective:** Evaluate dynamic, growth-stage-conditioned VCI/NDWI rules as candidate indicators; distinguish vegetation anomalies from confirmed crop-water stress.
@@ -303,6 +305,7 @@ Under the project owner's 2026-10-31 authorization, Rishav may proceed with soft
 - **Acceptance Criteria:** Implements only a documented, approved candidate rule; reports uncertain cases and does not present vegetation-index anomalies as confirmed moisture stress without independent evidence.
 - **Testing Requirements:** Synthetic scenario tests comparing static VCI vs. dynamic VCI on flowering vs. senescing pixels.
 - **Blockers:** No locally accepted stress method, stage-specific thresholds, or independent moisture-stress reference data. Moisture-stress validation is deferred from the selected pilot under `DEC-14`; do not emit a confirmed stress label or advisory.
+- **Status (2026-11-28):** Deferred under `DEC-14`; no stress detector outputs or irrigation advice were produced because the stated local reference and approved-method gates remain unmet.
 
 #### Stage 4 — Member A (Peter): Water Balance and Canal Geospatial Outputs
 
@@ -402,6 +405,7 @@ Under the project owner's 2026-10-31 authorization, Rishav may proceed with soft
 - **Acceptance Criteria:** Report actual coverage and gaps separately for each AOI/source; apply approved cloud masking and SAR feature definitions; do not describe incomplete coverage as complete.
 - **Testing Requirements:** Integrity check on cached GeoTIFF bounds, CRS, and non-null pixel ratios.
 - **Blockers:** GEE export task limits or network timeouts.
+- **Status (2026-11-28):** Acquired provisional local data: 5 Sentinel-1 dates, 22 Sentinel-2 dates, and 57 daily ERA5-Land records. S1/S2 rasters match the provisional EPSG:32643/20 m grid; S2 mean valid fraction is 14.54%, with six zero-coverage dates. ERA5 remains on a separate approximately 0.1-degree grid. The combined manifest and acquisition scripts are present, but P3 integration, review of shared conventions, and adequate optical coverage are not complete; the seasonal handoff is not accepted.
 
 #### `T-P4-SC-006`: Real-Data Model Inference & Advisory Generation
 - **Objective:** Run Random Forest classifier, phenology extractor, stress detector, and FAO-56 balance across the real seasonal dataset.
@@ -415,6 +419,7 @@ Under the project owner's 2026-10-31 authorization, Rishav may proceed with soft
 - **Acceptance Criteria:** Model completes inference without out-of-memory errors; predictions fall within valid physical bounds.
 - **Testing Requirements:** Check outputs against bounds justified by the approved method and sourced parameters; do not use unverified numeric ranges as scientific acceptance criteria.
 - **Blockers:** Requires cached real seasonal inputs, accepted upstream model implementations, calibrated/sourced parameters, and verified provenance. Member C's review cannot proceed until Member B supplies actual inference artifacts.
+- **Status (2026-11-28):** Not run. The seasonal handoff has not been accepted, P3 integration is absent, phenology is not calibrated, stress is deferred, and ET0/water-balance inputs and methods have not been accepted.
 
 ---
 
@@ -432,6 +437,7 @@ Under the project owner's 2026-10-31 authorization, Rishav may proceed with soft
 - **Acceptance Criteria:** Strictly honest metrics; zero spatial leakage; temporal and cross-region splits are explicitly identified and isolated from fitting/tuning. Report transfer failure or insufficient evidence without substituting in-region scores. Do not require every split where verified independent labels are unavailable; document that limitation.
 - **Testing Requirements:** Unit tests verifying accuracy calculation mathematics.
 - **Blockers:** Size and quality of independent test label dataset.
+- **Status (2026-11-28):** `docs/VALIDATION_REPORT.md` records an insufficient-evidence disposition with no numerical metrics. The held-out villages are from the same label collection used in fitting and support only Paddy; an independently sourced multiclass evaluation set is unavailable.
 
 #### `T-P5-SC-008`: False-Alarm Comparison & Uncertainty Analysis
 - **Objective:** Compare candidate stage-aware indicators with a documented static baseline within the supported region/season and, only where independent evidence exists, assess stability across regions/seasons; report measured false-alarm changes only when the evaluation design supports them.
@@ -445,6 +451,7 @@ Under the project owner's 2026-10-31 authorization, Rishav may proceed with soft
 - **Acceptance Criteria:** Explicitly documents uncertain/ambiguous conditions, regional/season limits, and whether cross-region evidence exists. Classification metrics do not stand in for stress or advisory validation.
 - **Testing Requirements:** Select an evaluation method appropriate to the available independent reference data and sample size; do not require significance testing without a defensible design.
 - **Blockers:** Depends on actual stage-aware and baseline stress outputs plus independent reference evidence and an accepted evaluation design. Member C's review cannot proceed until the comparison and uncertainty report exist.
+- **Status (2026-11-28):** Deferred / blocked under `DEC-14`; no stress outputs, independent local stress reference, or approved baseline/threshold design exists. No false-alarm or comparative uncertainty result is reported.
 
 ---
 
