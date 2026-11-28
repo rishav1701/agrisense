@@ -390,3 +390,9 @@ See [`docs/WORK_STATUS.md`](WORK_STATUS.md), [`docs/AOI_DECISION.md`](AOI_DECISI
 - Added `src/data/cache.py` for atomic local NPZ storage of variables, masks, and the validated manifest without pickle. The output remains an unpopulated software scaffold until accepted producer inputs and common-grid/time conventions are available.
 - Updated `docs/PROCESSING_CONVENTIONS.md` with official Earth Engine ERA5-Land daily aggregate timestamp and accumulated-band quality caveats. This documents source semantics but does not select the pilot's UTC/local-day convention, band mapping, or ET₀ calculation inputs; Member B review remains required.
 - Python compile checks for the edited/new Member A modules completed, and the final `git diff --check` passed after removing trailing whitespace in the progress-plan update. No live data product or scientific result was generated.
+
+## 38. Dashboard readiness-state hardening — 2026-11-28
+
+- Hardened the browser's readiness handling: the UI now distinguishes loading, API-offline, readiness-unavailable, and reported software-capability states. A failed or malformed readiness response no longer leaves source rows displaying "Checking API" indefinitely.
+- This changes only application status presentation. It does not imply that providers or observations are connected, and producer-backed map/chart integration remains dependent on accepted Member A/B handoffs.
+- Verification: Python suite passes (101 tests and 12 subtests); frontend suite passes (12 tests); TypeScript/Vite production build succeeds; Ruff and `git diff --check` pass.

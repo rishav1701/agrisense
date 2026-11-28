@@ -21,10 +21,30 @@ type ReadinessResponse = {
   limitations: string[];
 };
 
+type ReadinessState = "loading" | "ready" | "unavailable";
+
 const API_BASE = import.meta.env.VITE_API_BASE_URL ?? "";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function parseReadinessResponse(value: unknown): ReadinessResponse {
+  if (
+    !isRecord(value) ||
+    typeof value.status !== "string" ||
+    !isRecord(value.capabilities) ||
+    !Object.values(value.capabilities).every((capability) => typeof capability === "boolean") ||
+    !Array.isArray(value.limitations) ||
+    !value.limitations.every((limitation) => typeof limitation === "string")
+  ) {
+    throw new Error("The API returned an invalid readiness response.");
+  }
+  return {
+    status: value.status,
+    capabilities: value.capabilities as Record<string, boolean>,
+    limitations: value.limitations as string[],
+  };
 }
 
 function isPosition(value: unknown): value is number[] {
@@ -124,6 +144,7 @@ function App() {
   const [busy, setBusy] = useState(false);
   const [apiOnline, setApiOnline] = useState<boolean | null>(null);
   const [readiness, setReadiness] = useState<ReadinessResponse | null>(null);
+  const [readinessState, setReadinessState] = useState<ReadinessState>("loading");
   const [noticeVisible, setNoticeVisible] = useState(true);
   const [temporalView, setTemporalView] = useState<TemporalAnalyticsView | null>(null);
   const [temporalProductName, setTemporalProductName] = useState("");
@@ -141,26 +162,32 @@ function App() {
   }, []);
 
   async function checkApi() {
+    setReadinessState("loading");
     try {
       const response = await fetch(`${API_BASE}/api/health`);
       setApiOnline(response.ok);
       if (!response.ok) {
         setReadiness(null);
+        setReadinessState("unavailable");
         return;
       }
       try {
         const readinessResponse = await fetch(`${API_BASE}/api/readiness`);
-        setReadiness(
-          readinessResponse.ok
-            ? ((await readinessResponse.json()) as ReadinessResponse)
-            : null,
-        );
+        if (!readinessResponse.ok) {
+          setReadiness(null);
+          setReadinessState("unavailable");
+          return;
+        }
+        setReadiness(parseReadinessResponse(await readinessResponse.json()));
+        setReadinessState("ready");
       } catch {
         setReadiness(null);
+        setReadinessState("unavailable");
       }
     } catch {
       setApiOnline(false);
       setReadiness(null);
+      setReadinessState("unavailable");
     }
   }
 
@@ -189,6 +216,24 @@ function App() {
       available: readiness ? readiness.capabilities.weather_ingestion === true : null,
     },
   ];
+
+  const connectionLabel =
+    apiOnline === null
+      ? "Checking local API"
+      : !apiOnline
+        ? "API offline"
+        : readinessState === "unavailable"
+          ? "API online · readiness unavailable"
+          : "API online · sources not connected";
+
+  function sourceStatus(available: boolean | null): string {
+    if (available === true) return "Software only";
+    if (readinessState === "loading") return "Checking API";
+    if (readinessState === "unavailable") {
+      return apiOnline === false ? "API offline" : "Readiness unavailable";
+    }
+    return "Not implemented";
+  }
 
   async function handleFile(file?: File) {
     setError("");
@@ -289,7 +334,7 @@ function App() {
           ))}
         </nav>
         <div className="sidebar-bottom">
-          <div className="data-status"><span className="status-pulse" /><div><b>Data connections</b><small>{apiOnline === null ? "Checking local API" : apiOnline ? "API online · sources not connected" : "API offline"}</small></div><span className="more">···</span></div>
+          <div className="data-status"><span className="status-pulse" /><div><b>Data connections</b><small>{connectionLabel}</small></div><span className="more">···</span></div>
           <button className="profile"><span className="avatar">RR</span><span><b>Research team</b><small>Local environment</small></span><span className="chevron">⌄</span></button>
         </div>
       </aside>
@@ -376,7 +421,7 @@ function App() {
           </section>
 
           <section className="bottom-grid">
-            <article className="panel source-panel"><div className="panel-heading"><div><div className="section-kicker">PIPELINE STATUS</div><h2>Data sources</h2></div><button className="text-link" onClick={() => void checkApi()}>Refresh <RefreshIcon /></button></div><div className="source-list">{sourceRows.map(({ name, detail, icon, available }) => <div className="source-row" key={name}><span className="source-symbol">{icon}</span><span className="source-name"><b>{name}</b><small>{detail}</small></span><span className={`source-pill ${available === true ? "implemented" : "unavailable"}`}><i />{available === true ? "Software only" : readiness ? "Not implemented" : apiOnline === false ? "API offline" : "Checking API"}</span></div>)}</div><p className="source-footnote">Software capability does not mean a provider is connected or observations are available.</p></article>
+            <article className="panel source-panel"><div className="panel-heading"><div><div className="section-kicker">PIPELINE STATUS</div><h2>Data sources</h2></div><button className="text-link" onClick={() => void checkApi()}>Refresh <RefreshIcon /></button></div><div className="source-list">{sourceRows.map(({ name, detail, icon, available }) => <div className="source-row" key={name}><span className="source-symbol">{icon}</span><span className="source-name"><b>{name}</b><small>{detail}</small></span><span className={`source-pill ${available === true ? "implemented" : "unavailable"}`}><i />{sourceStatus(available)}</span></div>)}</div><p className="source-footnote">Software capability does not mean a provider is connected or observations are available.</p></article>
             <article className="panel outputs-panel"><div className="panel-heading"><div><div className="section-kicker">ANALYSIS</div><h2>Latest insights</h2></div><span className="empty-badge">No outputs</span></div><div className="outputs-empty"><span className="insight-icon"><ChartIcon /></span><b>Insights will show up here</b><p>Connect source data and complete a study setup before analysis products are available.</p></div></article>
           </section>
 
