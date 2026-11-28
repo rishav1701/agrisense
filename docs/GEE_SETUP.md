@@ -21,7 +21,7 @@ Expected output is three lines indicating accessible collections. This proves au
 
 - **API disabled / not used:** enable Earth Engine API on the project passed to `ee.Initialize`.
 - **Project not registered / access denied:** complete Earth Engine registration and confirm IAM access for the signed-in account.
-- **No project ID:** set `EE_PROJECT` or pass a project ID directly in the local script.
+- **No project ID:** set `EE_PROJECT_ID` to the non-secret Cloud project ID, or pass a project ID directly to `initialize_earth_engine()` when using it from Python. The verification script reads `EE_PROJECT_ID` from the environment.
 - **Expired or missing credentials:** authenticate locally again. Do not paste tokens into code, `.env.example`, logs, chat or Git.
 - **Dataset not found:** check collection ID spelling and current Earth Engine catalog status.
 - **Noncommercial eligibility:** follow the current Google verification flow; do not mark access ready until the project is accepted and the script succeeds.

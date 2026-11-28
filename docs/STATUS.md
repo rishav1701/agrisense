@@ -1,6 +1,6 @@
 # AgriSense Project Status & Progress Checkpoint
 
-> **Last Updated:** 2026-11-26
+> **Last Updated:** 2026-11-28
 > **Current Phase:** **P1 foundation and owner-authorized software-only P2 work may proceed in parallel; live-data and scientific production gates remain open**
 > **Phase P0 Status:** **APPROVED BY THE THREE-MEMBER TEAM (per project-owner confirmation, 2026-10-23); GUIDE SIGN-OFF WAIVED BY PROJECT OWNER FOR P0**
 > **Implementation Status:** **Contract schemas, software fixtures, Sentinel processing prototypes, Copernicus STAC discovery/extraction, a local API, and a responsive dashboard foundation are present. The owner-directed Jurala/Kharif 2021 feasibility AOI is configured; no validated scientific estimates are available.**
@@ -27,6 +27,7 @@ The project has exactly three members. The project owner approved Phase 0 on 202
 - The project owner reports that all three members approved proceeding with remaining project work. Approval-only waits may be cleared, and independent tasks/software-only work may proceed when their inputs are satisfied.
 - This authorizes work to start; it does not claim that every task has been reviewed or accepted, close formal institutional gates, amend shared contracts, or supply provider credentials/data rights.
 - Current environment check: `earthengine-api` is not installed and neither `EE_PROJECT_ID` nor `EE_PROJECT` is configured. Member A can complete the GEE setup task once an authorized project and local authentication are available.
+- **P1 completion check (2026-11-28):** The workspace process environment still has neither `EE_PROJECT_ID` nor `EE_PROJECT`. The `python` command resolves to the Windows Store alias and could not start, so the Earth Engine package/authentication state could not be freshly inspected and `scripts/verify_gee.py` was not run. The GEE helper, probe, and software-only coverage are already implemented; live metadata verification still requires a working Python environment, the Earth Engine package, an authorized project ID, and local authentication. `docs/GEE_SETUP.md` now matches the helper's actual `EE_PROJECT_ID` configuration, and `.env.example` no longer advertises an unused service-account-key-path setting.
 - Keep real-data acquisition and scientific claims gated on access, source terms, handoffs, and suitable independent evaluation. Guide/VTOP reviews remain separate institutional requirements.
 
 ---
