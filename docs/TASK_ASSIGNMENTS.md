@@ -111,7 +111,7 @@ To prevent merge conflicts, strict file boundaries govern ownership. Work procee
 - **Contract Dependencies:** None.
 - **Acceptance Criteria:** `verify_gee.py` connects and retrieves a test Earth Engine metadata object.
 - **Testing Requirements:** Mocked auth unit test when offline; live smoke test when online.
-- **Status (2026-11-26):** `src/data/gee_auth.py` and `scripts/verify_gee.py` are implemented; mocked initializer tests cover explicit/environment project selection and missing configuration. Member C reviewed the helper, probe, and tests: credentials are not embedded or persisted, and the probe checks metadata access for the configured collections. Live acceptance awaits Member A's authorized project and local authentication; software review does not establish provider access.
+- **Status (2026-11-28):** `src/data/gee_auth.py` and `scripts/verify_gee.py` are implemented; mocked initializer tests cover explicit/environment project selection and missing configuration. Member C reviewed the helper, probe, and tests: credentials are not embedded or persisted. The project owner supplied the authorized project ID and completed local authentication; live probe returned one-item access for Sentinel-1 GRD, Sentinel-2 SR Harmonized, and ERA5-Land Daily Aggregated. This closes metadata access verification only; it does not establish AOI coverage, usable pixels, or scientific readiness.
 - **Blockers:** Team members must have registered GEE developer accounts and configured local authentication; no credentials may be committed or shared.
 
 #### `T-P1-DE-002`: Candidate-Region Weather, Boundary, and Irrigation Data Inventory
