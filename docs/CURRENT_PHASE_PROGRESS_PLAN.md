@@ -1,7 +1,7 @@
 # Current Phase Progress and Remaining Work
 
-> **Reviewed:** 2026-11-28  
-> **Evidence cutoff in project checkpoint:** 2026-11-26 (`docs/STATUS.md`)  
+> **Reviewed:** 2026-11-28
+> **Progress update:** 2026-11-28
 > **Phase assessment:** P1 foundation is substantially implemented but not formally closed. P2 module implementation and handoffs are actively in progress under the owner's parallel-work authorization. P3 integration has not started because P2 producer handoffs are incomplete.
 
 ## How to read this assessment
@@ -28,18 +28,35 @@ The project has completed its P0 documentation baseline. It is currently in **P1
 | P1 environment, schemas, browser/API boundary, regional profile specification | Task notes in `docs/TASK_ASSIGNMENTS.md`; implementations in `src/contracts/`, API, and architecture docs | Full repository Black check was not verified in latest checkpoint; no P1 closure should be inferred from implementation alone. |
 | P1 source inventories and software-only synthetic fixtures | `docs/data_audit/region_sources.md`, `docs/data_audit/crop_catalogue_and_labels.md`, `tests/fixtures/` | Inventory/review does not establish provider rights or label suitability for performance validation. |
 | Sentinel-2 discovery and pilot extraction | Latest checkpoint records 18 tile-date products across seven dates, fully read assets, and pixel-mask/SCL diagnostics in ignored cache | Incomplete AOI coverage, a mixed-UTM date, no agreed analysis grid or mask/resampling/aggregation rule; no accepted scientific handoff or indices. |
-| Software prototypes | GEE helper, Sentinel processing modules, satellite assembler, gated classifier, phenology candidate utility, ETc kernel, API/dashboard and temporal chart/import foundation are present | Prototypes do not imply real-data results; task-specific gates below remain open. |
+| Software prototypes | GEE helper, Sentinel processing modules, satellite assembler, gated classifier, phenology candidate utility, ETc kernel, API/dashboard and temporal chart/import foundation are present. Member A has now added a cross-source assembly adapter and atomic local CON-03 cache in `src/data/observation_assembly.py` and `src/data/cache.py`. | Prototypes do not imply real-data results; task-specific gates below remain open. |
 
 ## Remaining work in the active P1/P2 phase, by member
 
 ### Member A — Peter Livins (weather, water balance, geospatial)
 
-1. **Close `T-P1-DE-001` live setup:** obtain/use an authorized GEE Cloud project and local authentication, install/configure the SDK in the approved environment, and run `scripts/verify_gee.py`. Keep credentials local. Record the live probe result. Current software helper and mocked coverage are present; live acceptance is not.
-2. **Complete the Member A source/method reviews needed for handoffs:** review AOI-area/boundary provenance with Member B; agree source use, grid/CRS, temporal conventions, and the relevant Sentinel-2 quality/mask rules. Do not silently pick unresolved conventions.
-3. **Complete `T-P2-DE-004` ingestion and ET0 product:** implement/verify ERA5-Land extraction, source-band mapping, daily/time-zone convention, native-grid identity and precipitation units; document the FAO-56 ET0 method and independent reference check. The ET0 calculation kernel exists, but the acquisition/output handoff does not.
-4. **Complete `T-P2-DE-006` assembly/cache after Member B's accepted satellite handoff:** integrate satellite and weather products while preserving native resolution/support, timestamps, masks, missingness, and provenance. Do not imply that resampling ERA5-Land yields fine-resolution weather.
-5. **Advance `T-P2-SC-005` only when inputs/methods are approved:** source and review Kc/stage inputs with Member B; establish required water-balance/soil/initial-storage assumptions and missing-input behavior before producing any balance estimate. The ETc kernel is present; local Kc selection and field-balance method are not.
-6. **Keep `T-P2-AP-001` parked:** canal aggregation is deferred under `DEC-13` and excluded from the selected pilot unless the scope is formally reopened.
+#### `T-P1-DE-001` — GEE setup and live probe (Blocked)
+
+Installed `earthengine-api` 1.7.53 into the workspace-local `.venv`; the existing helper/probe are present. The project owner reports that an authorized Google Cloud project still needs to be set up/accessed, and this workspace has no `EE_PROJECT_ID`/`EE_PROJECT`. The live probe cannot run until an authorized project is available and local Earth Engine authentication is completed. Credentials remain local. The isolated install was attempted without network permission first and failed; it succeeded after the package-install permission review.
+
+#### Member A source/method review for handoffs (Partial; Member B concurrence pending)
+
+Reviewed the existing AOI audit, processing conventions, Sentinel-2 quality/coverage checkpoint, and official ERA5-Land catalog semantics. Added the catalog's daily aggregate timestamp and accumulated-band caveat to `docs/PROCESSING_CONVENTIONS.md`. No grid/CRS, Sentinel mask, source-use or ET₀ band/day decision was unilaterally selected. AOI area interpretation remains unresolved, and Member B's concurrence on shared satellite conventions is not recorded.
+
+#### `T-P2-DE-004` — ERA5-Land ingestion and ET₀ product (ET₀ kernel (Done); ingestion blocked)
+
+The pure FAO-56 calculation kernel in `src/data/era5land.py` remains available. No ERA5-Land data has been acquired; this workspace lacks GEE access and CDS account/license acceptance. Required band mapping, accumulation handling, local-day/time convention, grid/output method, and Member B review remain unresolved, so no daily ET₀ raster/product or weather handoff was created. A live product cannot be marked done without these prerequisites.
+
+#### `T-P2-DE-006` — Multi-source assembly and cache (Software scaffold (Done); full handoff blocked)
+
+Added `src/data/observation_assembly.py` to assemble caller-prepared satellite and weather variables through `CON-03` validation and check explicitly declared common-grid metadata. Added `src/data/cache.py` to write/read arrays, masks and manifest as one atomic, non-pickle NPZ cache. The code does not reproject, resample or verify actual source georegistration. Full task acceptance is still blocked on Member B's accepted satellite package, Member A's ERA5 product, and reviewed grid/time conventions; no production cache/handoff exists.
+
+#### `T-P2-SC-005` — ETc and field water balance (ETc kernel (Done); scientific inputs blocked)
+
+The existing `src/models/water_balance.py` computes ETc only from caller-supplied sourced Kc and ET₀. No local Kc/stage mapping, ET₀ product, crop-stage handoff, soil/initial-storage inputs, effective-rainfall method, or field-balance method is approved/available. Member B review and upstream products are required before scientific estimates. Irrigation advice stays out of scope under `DEC-14`.
+
+#### `T-P2-AP-001` — Canal aggregator (Deferred; unchanged)
+
+Canal aggregation remains deferred under `DEC-13`; no boundary acquisition or aggregator work is in the selected pilot. Reopen only through the project's scope/decision process.
 
 ### Member B — Rishav Raj (satellite, ML, scientific modelling)
 
