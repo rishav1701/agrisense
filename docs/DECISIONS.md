@@ -22,6 +22,7 @@
 | **`DEC-12`** | Initial Crop Catalogue and Model Class Scope | **Owner direction and all-member approval to proceed reported 2026-10-31; model classes depend on verified labels** | 2026-10-23 | Project Owner; team review |
 | **`DEC-13`** | Canal Aggregation Scope | **Deferred from first build under delegated member approval; scope remains unchanged** | 2026-10-29 | Project Owner under delegated member approval |
 | **`DEC-14`** | Evidence-Led First Pilot: TGRAC Agriculture2 and I&CAD Command Boundaries | **Owner-directed pilot selected: Priyadarshini Jurala command, Kharif 2021, crop-mapping feasibility only; irrigation advice deferred** | 2026-10-31 | Project Owner direction; boundaries/data use limited to the documented academic terms |
+| **`DEC-15`** | Shared milestone delivery | **Project direction recorded** | 2026-12-11 | User direction |
 
 ## Approval Record — 2026-10-29
 
@@ -42,6 +43,10 @@ On 2026-10-31, the project owner explicitly approved proceeding with all remaini
 ---
 
 ## Detailed Decision Records
+
+### `DEC-15` — Shared milestone delivery
+
+The 2026-12-11 project direction organizes work around the existing P0–P6 milestones. The team selects deliverables with ready inputs, coordinates overlapping changes in pull requests, and tracks reviewed artifacts and remaining dependencies by milestone. Existing scientific evidence, independent review, shared-contract approvals, and academic gates apply.
 
 ### `DEC-10`: India-First Multi-Region Scope and Regional Configuration
 

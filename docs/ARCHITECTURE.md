@@ -2,6 +2,8 @@
 
 > **Status:** The owner-selected application stack and all-member approval to proceed are reported complete (2026-10-31). Exact processing choices, shared-contract amendments, AOI selection, and evidence-dependent methods remain subject to their specific inputs and decision records.
 
+Delivery follows the [shared milestones](EXECUTION_PLAN.md), with reviewed deliverables and evidence at each required handoff. Scientific evaluation requires independent validation evidence.
+
 ## 1. Architecture Overview
 
 AgriSense is a Python scientific backend with a separate, responsive browser dashboard. The project owner selected React + TypeScript with a FastAPI Python API and reports all-member approval to proceed on 2026-10-31; individual review artifacts are not stored here. If GEE is selected, supported raster operations may run server-side; the Python backend handles model fitting, phenology analysis, water-balance calculations, and API responses. This proposed division depends on available data and agreed interface contracts.
@@ -150,8 +152,6 @@ Any future field added to a shared contract requires a separate proposal, compat
 
 ### 3.1 Data Acquisition & GEE Integration (M-DATA)
 
-**Owners:** Member B (satellite ingestion/features), Member A (weather ingestion, assembly/cache).
-
 **Responsibilities:**
 - GEE authentication and session management
 - Sentinel-2 query, cloud masking (SCL + QA60), temporal compositing
@@ -168,8 +168,6 @@ Any future field added to a shared contract requires a separate proposal, compat
 
 ### 3.2 Crop Classification (M-CLASS)
 
-**Owner:** Member B
-
 **Responsibilities:**
 - Feature engineering from preprocessed observations (multi-temporal index stacks)
 - Random Forest model training, hyperparameter tuning
@@ -185,8 +183,6 @@ Any future field added to a shared contract requires a separate proposal, compat
 
 ### 3.3 Phenology & Growth Stage Estimation (M-PHENO)
 
-**Owner:** Member B
-
 **Responsibilities:**
 - Time-series smoothing (Savitzky-Golay or similar via SciPy)
 - Inflection-point detection for stage transitions
@@ -200,8 +196,6 @@ Any future field added to a shared contract requires a separate proposal, compat
 
 ### 3.4 Stage-Aware Stress Detection (M-STRESS)
 
-**Owner:** Member B
-
 **Responsibilities:**
 - Candidate stage-conditioned interpretation of VCI and any specifically defined NDWI variant; thresholds require approval and validation
 - Stress classification: no-stress, moderate, severe, uncertain
@@ -214,8 +208,6 @@ Any future field added to a shared contract requires a separate proposal, compat
 - Produces: `StressIndicator` (CON-06)
 
 ### 3.5 Water-Balance Estimate (M-WATER)
-
-**Owner:** Member A (Peter); Member B (Rishav) reviews scientific assumptions.
 
 **Responsibilities:**
 - FAO-56 ETc = Kc × ET0 computation
@@ -231,8 +223,6 @@ Any future field added to a shared contract requires a separate proposal, compat
 
 ### 3.6 Canal Boundary Aggregation (M-CANAL)
 
-**Primary owner:** Member A (Peter). **Integration reviewer:** Member C (Ashwanth C).
-
 **Responsibilities:**
 - Load and validate canal command boundary shapefiles
 - Spatial intersection of pixel-level results with canal polygons (GeoPandas)
@@ -244,8 +234,6 @@ Any future field added to a shared contract requires a separate proposal, compat
 - Produces: `CanalAggregateReport` (CON-09)
 
 ### 3.7 Dashboard & Application (M-DASH)
-
-**Owner:** Member C
 
 **Responsibilities:**
 - Responsive browser dashboard with adaptive phone, tablet, and desktop layouts
@@ -260,8 +248,6 @@ Any future field added to a shared contract requires a separate proposal, compat
 - Produces: Visual dashboard; any API request/response schemas needed by the browser are defined after DEC-01 and must reuse approved scientific contracts rather than introduce unreviewed scientific fields.
 
 ### 3.8 Scientific Evaluation (M-EVAL)
-
-**Owner:** Member B (scientific metric definitions and analysis); Member A reviews data provenance and split design; Member C reviews integration. Independent validation evidence must be sourced and is not replaced by team review.
 
 **Responsibilities:**
 - Classification metrics: accuracy, Kappa, F1, per-class precision/recall, confusion matrix
@@ -350,7 +336,7 @@ agrisense/
 │   └── app_config.yaml         # Application settings
 ├── src/
 │   ├── __init__.py
-│   ├── data/                   # Satellite files (Member B); auth/weather/assembly/cache (Member A)
+│   ├── data/                   # Satellite, weather, authentication, assembly, cache
 │   │   ├── __init__.py
 │   │   ├── gee_auth.py
 │   │   ├── copernicus_stac.py
@@ -359,32 +345,32 @@ agrisense/
 │   │   ├── era5land.py
 │   │   ├── preprocessing.py
 │   │   ├── observation_assembly.py
-│   │   └── cache.py (Member A owns cache; Member B owns preprocessing)
-│   ├── models/                 # CLASS/PHENO/STRESS (Member B); WATER (Member A)
+│   │   └── cache.py
+│   ├── models/                 # Classification, phenology, stress, water balance
 │   │   ├── __init__.py
 │   │   ├── classifier.py
 │   │   ├── phenology.py
 │   │   ├── stress.py
 │   │   └── water_balance.py
-│   ├── spatial/                # M-CANAL: Canal aggregation (Member A)
+│   ├── spatial/                # M-CANAL: Canal aggregation
 │   │   ├── __init__.py
 │   │   └── canal_aggregator.py
-│   ├── dashboard/              # M-DASH: Python-side dashboard integration (Member C)
+│   ├── dashboard/              # M-DASH: Python-side dashboard integration
 │   │   ├── __init__.py
 │   │   ├── pages/
 │   │   └── components/
-│   ├── contracts/              # Shared data classes / schemas (Member C coordinates)
+│   ├── contracts/              # Shared data classes / schemas
 │   │   ├── __init__.py
 │   │   └── schemas.py
-│   └── evaluation/             # M-EVAL: Metrics and validation (Member B)
+│   └── evaluation/             # M-EVAL: Metrics and validation
 │       ├── __init__.py
 │       └── metrics.py
 ├── tests/
-│   ├── data/                   # Tests for M-DATA (Member A)
-│   ├── models/                 # Tests for M-CLASS/PHENO/STRESS/WATER (Member B)
+│   ├── data/                   # Tests for M-DATA
+│   ├── models/                 # Tests for M-CLASS/PHENO/STRESS/WATER
 │   ├── spatial/                # Tests for M-CANAL
-│   ├── dashboard/              # API/UI integration checks (Member C)
-│   └── integration/            # Integration tests (Member C + all)
+│   ├── dashboard/              # API/UI integration checks
+│   └── integration/            # Integration tests
 ├── scripts/                    # Utility scripts
 ├── data/                       # Local data (gitignored)
 │   ├── cache/
@@ -434,10 +420,10 @@ Sequential dependencies:
 4. M-STRESS requires M-PHENO (growth stage determines threshold).
 5. M-WATER requires M-PHENO (Kc depends on stage) and meteorological data from M-DATA.
 6. M-CANAL requires M-WATER outputs and canal boundary data.
-7. Sequential stages use explicit reviewed handoffs; downstream modules wait for complete required inputs.
+7. Downstream modules use reviewed upstream inputs.
 8. M-EVAL runs after all modules produce outputs.
 
-Approved work order: Member B completes satellite processing; Member A completes weather ingestion and final assembly; Member B completes scientific models; Member A completes water-balance/canal outputs; Member C completes dashboard/API after DEC-01 and API boundary approval. Each handoff is reviewed. Synthetic fixtures are for labeled software tests only.
+Milestone dependencies are recorded in the [work breakdown](TASK_ASSIGNMENTS.md). Reviewed satellite and weather packages feed the observation stack, and accepted producer outputs feed the API and dashboard. Synthetic fixtures are reserved for labelled software tests.
 
 ## 11. Browser/API Boundary — `T-P1-SH-003`
 

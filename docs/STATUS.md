@@ -1,4 +1,41 @@
-# AgriSense Project Status & Progress Checkpoint
+# AgriSense Project Status
+
+> **Updated:** 2026-12-12
+> **Milestone progress** — 1 of 7 complete (14% by milestone count). Six remain. P1 and P2 are in progress, and P3–P6 are pending.
+
+## Milestone progress
+
+| Milestone | Status | Evidence and remaining work |
+| --- | --- | --- |
+| **P0 — Planning and requirements** | **Complete** | Baseline approved on 2026-10-23, as reported by the project owner. The owner waived guide sign-off for P0. |
+| **P1 — Foundation and contracts** | **In progress** | Tooling, schemas, synthetic fixtures, browser/API and profile specs, and source inventories are present. GEE collection metadata access was verified on 2026-11-28. Record reproducible setup and formal Gate 1 acceptance. |
+| **P2 — Module implementation** | **In progress** | Data-processing prototypes, assembly/cache, model utilities, and the dashboard foundation exist. Quality-assessed observations, the complete `CON-03` handoff, accepted crop-mapping outputs, and producer-backed dashboard features remain open. |
+| **P3 — End-to-end integration** | **Pending** | Wire and verify the observation-to-model-to-dashboard flow after the required P2 handoffs. |
+| **P4 — Real-data pilot** | **Pending** | Preliminary Sentinel extraction contributed to P2. The full seasonal crop-mapping run and inspection of its outputs remain pending. |
+| **P5 — Scientific evaluation** | **Pending** | Complete the evaluation report. Confirm whether independent and spatially separated labels can support any performance estimates. |
+| **P6 — Demo and academic submission** | **Pending** | Verify the final reproducible demo, finish the report and presentation, and complete academic review and submission. |
+
+The count credits formally closed milestones. P1 and P2 contain implemented work that will count toward closure when their exit criteria are met.
+
+## Current project position
+
+- **Pilot scope.** The configured study area uses TGRAC's Priyadarshini Jurala command polygon for Kharif 2021. The 159 clear crop labels include 150 records across two raw Paddy spellings. This supports a bounded feasibility study. The area attributes and geometry estimate describe different values whose meanings still need to be reconciled before acreage claims. [AOI audit](DS09_AOI_AUDIT.md)
+- **Data readiness.** 4 of 4 cataloged Sentinel-1 RTC VV/VH pairs passed local native-grid checks. 80 Sentinel-2 assets were reread and verified across 20 tile-date products. The supplemental October 20 clips give 100% joint source-mask coverage on EPSG:32643. Native SCL flagged at least one cloud, shadow, or cirrus class on 497,806 of 1,822,254 AOI cells on that date. On 2026-12-12, the authorized Earth Engine probe stopped at authentication because the workspace Python process could not see saved Earth Engine or Google Cloud application credentials. The retry after the reported terminal sign-in still could not see local credentials. A read-only Google sign-in was opened directly from the export process so it can continue on browser authorization. The combined observation stack is still open. [Active milestone evidence](CURRENT_PHASE_PROGRESS_PLAN.md)
+- **Application and models.** The API, readiness states, AOI preview, and local temporal charts/CSV export are implemented. The classifier adapter, phenology candidate utility, and ET₀/ETc kernels provide software groundwork. Producer-backed maps and charts, a seasonal run, and independently validated results remain open.
+- **Deferred pilot features.** Irrigation recommendations, validated moisture stress, and canal aggregation require the separately documented reopening criteria. [Decisions](DECISIONS.md)
+- **Workflow.** The 2026-12-11 project direction replaces individual work allocation with shared P0–P6 milestones. The existing authorization for independent software work and the prior approval records remain documented. [Milestone work breakdown](TASK_ASSIGNMENTS.md)
+
+## Software verification — 2026-12-11
+
+The repaired workspace `.venv` uses Python 3.11 and the pinned development and science dependencies. All 103 Python and 12 frontend tests pass, the production frontend builds, and the API health and readiness routes return HTTP 200. Pip, Ruff, and isort pass. Black passes for the new weather files and flags six pre-existing files in the full check. Gate 1 acceptance is still open. These checks cover software behavior.
+
+## Next work
+
+Review the optical SCL and overlap results, agree on the common grid, and verify the Sentinel-1/2 time support. Verify Earth Engine access from the workspace Python environment, then export and check the ERA5-Land dates, grid, units and data quality. Then review the weather day convention and validate the combined `CON-03` stack before fitting or connecting outputs. [Active milestone details](CURRENT_PHASE_PROGRESS_PLAN.md)
+
+## Historical records through 2026-11-28
+
+The records below preserve earlier progress, approvals, and the workflow used at the time. The milestone table and active plan above give the current status.
 
 > **Last Updated:** 2026-11-28
 > **Current Phase:** **P1 foundation and owner-authorized software-only P2 work may proceed in parallel; live-data and scientific production gates remain open**

@@ -4,7 +4,7 @@
 
 > **Phase 0: COMPLETE — approved by the three-member team; guide sign-off waived by the project owner.**
 >
-> **P1 foundation work is underway.** Contract schemas, synthetic software fixtures, selected Sentinel-1/2 preprocessing, a local API/dashboard foundation, and metadata-only Sentinel-2 catalogue discovery are implemented. The owner-directed feasibility pilot uses the TGRAC-published Priyadarshini Jurala command polygon for Kharif 2021. This does not approve broader reuse, establish legal boundary status, or validate scientific outputs.
+> **Current progress** — P1 and P2 are in progress. P3–P6 are pending. The first pilot covers crop-mapping feasibility for Priyadarshini Jurala, Kharif 2021. See [project status](docs/STATUS.md) for the evidence and remaining work.
 
 ## Project Purpose
 
@@ -52,8 +52,8 @@ ERA5-Land (Met) ──────┘                                         �
 | [`AGENTS.md`](AGENTS.md) | Instructions for coding agents |
 | [`docs/PROJECT_OVERVIEW.md`](docs/PROJECT_OVERVIEW.md) | Problem, objectives, scope, requirements |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | System architecture and module design |
-| [`docs/EXECUTION_PLAN.md`](docs/EXECUTION_PLAN.md) | Phased development roadmap (P0–P6) |
-| [`docs/TASK_ASSIGNMENTS.md`](docs/TASK_ASSIGNMENTS.md) | Three-member task allocation |
+| [`docs/EXECUTION_PLAN.md`](docs/EXECUTION_PLAN.md) | Shared milestone roadmap (P0–P6) |
+| [`docs/TASK_ASSIGNMENTS.md`](docs/TASK_ASSIGNMENTS.md) | Deliverables and acceptance criteria by milestone |
 | [`docs/DATA_REQUIREMENTS.md`](docs/DATA_REQUIREMENTS.md) | Dataset inventory and specifications |
 | [`docs/API_CONTRACTS.md`](docs/API_CONTRACTS.md) | Inter-module interface contracts |
 | [`docs/TEAM_WORKFLOW.md`](docs/TEAM_WORKFLOW.md) | Git, review, and collaboration process |
@@ -66,25 +66,25 @@ ERA5-Land (Met) ──────┘                                         �
 
 ## Development Prerequisites
 
-- Python 3.10+
+- Python 3.11 or newer for the full development and pilot environment. The pinned Earth Engine client requires it.
 - Node.js with npm for the React dashboard
-- Google Earth Engine account with API access, if GEE is selected at the Phase 0 gate
+- An authorized Google Earth Engine account and Cloud project for live Earth Engine requests
 - Git
 
-> **Setup:** Use the pinned root dependency set in `requirements.txt`. See `docs/STATUS.md` for toolchain and data-readiness checkpoints.
-
-Create a local environment and install the application and development tools:
+Create a local environment and install the pinned development and pilot-data dependencies.
 
 ```powershell
-py -3.10 -m venv .venv
-.\.venv\Scripts\python -m pip install -r requirements.txt
+python --version
+python -m venv .venv
+.\.venv\Scripts\python -m pip install -r requirements.txt -r requirements-science.txt
+.\.venv\Scripts\python -m pip check
 .\.venv\Scripts\python -m pytest
 .\.venv\Scripts\python -m ruff check src tests
 .\.venv\Scripts\python -m black --check src tests
 .\.venv\Scripts\python -m isort --check-only src tests
 ```
 
-On Linux/macOS, use `python3 -m venv .venv` and `.venv/bin/python` in place of the Windows commands.
+On Linux/macOS, use `python3 -m venv .venv` and `.venv/bin/python` in place of the Windows commands. To repair an existing Python 3.11+ environment, start with the install command. For an application-only install, use `requirements-app.txt`. Earth Engine authentication is a separate local step. [Earth Engine setup](docs/GEE_SETUP.md)
 
 ## Run the Local Foundation Demo
 
@@ -109,10 +109,10 @@ Open [http://127.0.0.1:8000](http://127.0.0.1:8000). To demonstrate the supporte
 
 For frontend hot reload during development, run `npm run dev` from `frontend` and start the API in a second terminal with the command above. Vite proxies `/api` requests to the local API.
 
-## Finding Your Tasks
+## Working on a milestone
 
-1. Check `docs/STATUS.md` for the current phase.
-2. Find your assignments in `docs/TASK_ASSIGNMENTS.md`.
+1. Check [project status](docs/STATUS.md) for active milestones and blockers.
+2. Pick a deliverable with ready inputs from the [milestone work breakdown](docs/TASK_ASSIGNMENTS.md).
 3. Read the relevant contracts in `docs/API_CONTRACTS.md`.
 4. Follow the workflow in `docs/TEAM_WORKFLOW.md`.
 

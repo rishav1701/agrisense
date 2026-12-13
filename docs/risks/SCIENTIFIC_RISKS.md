@@ -14,25 +14,25 @@
 
 ## Summary Table
 
-| ID | Title | Category | Likelihood | Impact | Owner | Status |
+| ID | Title | Category | Likelihood | Impact | Milestones | Status |
 |----|-------|----------|------------|--------|-------|--------|
-| RISK-01 | Missing or Unreliable Ground-Truth Labels | Scientific | High | Critical | All | Open |
-| RISK-02 | Class Imbalance and Spatial Leakage | Scientific | Medium | High | Member B | Open |
-| RISK-03 | Cloud Contamination and Temporal Gaps | Scientific | High | High | Member B | Open |
-| RISK-04 | Resolution Mismatch Between Datasets | Engineering | High | High | Member A + Member B | Open |
-| RISK-05 | Uncertainty in Crop Calendars and Phenology | Scientific | Medium | High | Member B | Open |
-| RISK-06 | Confounding Factors in Moisture-Stress Indicators | Scientific | Medium | High | Member B | Open |
-| RISK-07 | Missing or Uncertain FAO-56 Inputs | Scientific | High | High | Member A + Member B | Open |
-| RISK-08 | Uncertainty in Irrigation Recommendations | Scientific | Medium | Critical | Member A + Member B | Open |
-| RISK-09 | Geographic Transferability | Scientific | High | High | All | Open |
-| RISK-10 | Google Earth Engine Access and Quotas | Engineering | Medium | Medium | Member A | Open |
-| RISK-11 | Compute and Storage Constraints | Engineering | Medium | Medium | Member A | Open |
-| RISK-12 | Dataset Licensing and Provenance | Operational | Low | Medium | All | Open |
-| RISK-13 | Three-Member Scope and Delivery Risk | Operational | High | High | All | Open |
-| RISK-14 | Integration and Ownership Conflicts | Operational | Medium | High | All (Member C coordinates) | Open |
-| RISK-15 | SAR Data Interpretation Complexity | Scientific | Medium | Medium | Member B | Open |
-| RISK-16 | Study Area Not Defined | Scientific | High | Critical | All | Closed for bounded Jurala feasibility scope |
-| RISK-17 | Canal Boundary Data Availability | Engineering | High | High | Member A | Open |
+| RISK-01 | Missing or Unreliable Ground-Truth Labels | Scientific | High | Critical | P1, P2, P5 | Open |
+| RISK-02 | Class Imbalance and Spatial Leakage | Scientific | Medium | High | P2, P5 | Open |
+| RISK-03 | Cloud Contamination and Temporal Gaps | Scientific | High | High | P2, P4 | Open |
+| RISK-04 | Resolution Mismatch Between Datasets | Engineering | High | High | P2, P3 | Open |
+| RISK-05 | Uncertainty in Crop Calendars and Phenology | Scientific | Medium | High | P2 | Open |
+| RISK-06 | Confounding Factors in Moisture-Stress Indicators | Scientific | Medium | High | P2, P5 | Open |
+| RISK-07 | Missing or Uncertain FAO-56 Inputs | Scientific | High | High | P2, P4 | Open |
+| RISK-08 | Uncertainty in Irrigation Recommendations | Scientific | Medium | Critical | P5 | Open |
+| RISK-09 | Geographic Transferability | Scientific | High | High | P5 | Open |
+| RISK-10 | Google Earth Engine Access and Quotas | Engineering | Medium | Medium | P1, P4 | Open |
+| RISK-11 | Compute and Storage Constraints | Engineering | Medium | Medium | P2, P4 | Open |
+| RISK-12 | Dataset Licensing and Provenance | Operational | Low | Medium | P1–P6 | Open |
+| RISK-13 | Three-Member Scope and Delivery Risk | Operational | High | High | P0–P6 | Open |
+| RISK-14 | Integration and Ownership Conflicts | Operational | Medium | High | P2, P3 | Open |
+| RISK-15 | SAR Data Interpretation Complexity | Scientific | Medium | Medium | P2, P5 | Open |
+| RISK-16 | Study Area Not Defined | Scientific | High | Critical | P0, P1 | Closed for bounded Jurala feasibility scope |
+| RISK-17 | Canal Boundary Data Availability | Engineering | High | High | Future canal scope | Open |
 
 ---
 
@@ -51,7 +51,6 @@
 | Impact | Critical — **BLOCKER** |
 | Mitigation | (1) Prioritize ground-truth acquisition as the first Phase 1 task. (2) Investigate existing crop maps: India LULC, state agriculture department crop statistics, FASAL/CHAMAN project outputs. (3) Visual interpretation of VHR imagery (Google Earth, Bing Maps) as a labeling source with documented protocols. (4) Cross-validation approaches: spatial k-fold, leave-one-block-out. (5) If no ground truth is available, document this as an acknowledged limitation and report only relative (unsupervised) results. |
 | Validation Strategy | Verify that a labeling source exists and covers the chosen study area before initiating classifier training. Measure inter-annotator agreement if visual interpretation is used. |
-| Owner Role | All |
 | Status | Open |
 
 ---
@@ -67,7 +66,6 @@
 | Impact | High |
 | Mitigation | (1) Stratified sampling: ensure minimum sample count per crop class, oversample rare classes or undersample dominant ones. (2) Spatial blocking: assign entire fields or spatial blocks (not individual pixels) to train vs. test sets to prevent leakage. (3) Report per-class precision, recall, and F1 alongside overall accuracy and Kappa. (4) Use confusion matrices to expose systematic misclassifications. |
 | Validation Strategy | Compare spatially-blocked cross-validation accuracy with random-split accuracy; a large gap indicates leakage. Inspect per-class F1 scores for minority classes. |
-| Owner Role | Member B |
 | Status | Open |
 
 ---
@@ -83,7 +81,6 @@
 | Impact | High |
 | Mitigation | (1) Treat Sentinel-1 VH/VV as complementary radar observations with their own acquisition times, masks, and uncertainty; do not use radar values as optical observations or claim they fill cloudy optical gaps. (2) Select temporal compositing windows for the study and report observation support. (3) Any interpolation across optical gaps must be separately justified, labelled as an estimate, and must preserve missing-data flags and original observations. (4) Apply documented Sentinel-2 cloud/shadow quality screening. (5) Report valid observation counts and coverage as data-quality measures. |
 | Validation Strategy | Map cloud-free observation count per pixel; flag regions with fewer than a defined minimum (e.g., < 5 clear observations in a season) as low-confidence zones. Compare interpolated vs. actual values where overlap exists. |
-| Owner Role | Member A |
 | Status | Open |
 
 ---
@@ -99,7 +96,6 @@
 | Impact | High |
 | Mitigation | (1) Clearly document this resolution mismatch in all outputs and metadata. (2) Do NOT claim fine-resolution weather data; preserve the approximately 0.1° source-cell identity for meteorological inputs and any ET0 derived from them. (3) Preserve ERA5-Land provenance; if alignment resampling is necessary, choose and document a method that does not imply genuine fine-scale weather variation. (4) Record how Sentinel-2 20 m bands are aligned to the analysis grid. (5) Do not interpret aligned raster cell size as the effective spatial support of a water-balance estimate. |
 | Validation Strategy | Verify that documentation explicitly states the resolution of each input dataset and that no output claims sub-grid meteorological variation. |
-| Owner Role | Member A |
 | Status | Open |
 
 ---
@@ -115,7 +111,6 @@
 | Impact | High |
 | Mitigation | (1) Use flexible, data-driven phenology detection rather than fixed calendar dates. (2) Validate detected phenology against known crop calendars from state agriculture departments or ICAR publications. (3) Report phenology confidence (e.g., sharpness of inflection) alongside stage assignment. (4) Allow manual override or adjustment of detected stages. (5) Test sensitivity of downstream outputs (Kc, deficit) to ±1 stage assignment errors. |
 | Validation Strategy | Compare estimated phenology dates against an appropriate, sourced crop-stage reference if available; report method and limitations. |
-| Owner Role | Member B |
 | Status | Open |
 
 ---
@@ -131,7 +126,6 @@
 | Impact | High |
 | Mitigation | (1) Evaluate stage-conditioned rules only after the stages, index definitions, and thresholds are sourced and approved. (2) Treat agreement among optical indices and SAR as corroborating features to evaluate, not proof that stress is genuine. (3) Report confidence only when a method defines it. (4) Document that the system detects candidate vegetation anomalies, not definitive moisture stress. (5) Do not describe VH/VV as direct soil-moisture measurement or independent ground truth. |
 | Validation Strategy | Evaluate false-alarm rate (FAR) against known non-stress events (harvest, fallow). If ground truth is available, measure stress detection precision and recall separately for each growth stage. |
-| Owner Role | Member B |
 | Status | Open |
 
 ---
@@ -147,7 +141,6 @@
 | Impact | High |
 | Mitigation | (1) Document the ET0 method/source, Kc provenance and mapping, effective-rainfall method, and soil/storage inputs actually used. (2) Conduct sensitivity analysis only over ranges supported by data or cited sources; do not imply unsupported precision. (3) Evaluate station comparisons if suitable, sourced station records are available. (4) Verify any soil map's provenance, native resolution, depth support, and license before selection; if required storage inputs are unavailable, do not substitute an unverified default. (5) Quantify uncertainty only with a defensible method; otherwise state that it is not quantified. |
 | Validation Strategy | Compare derived ET0 with suitable independent station data if available. Validate a complete water balance against appropriate independent field water-balance/soil-water observations if available; irrigation-release records alone do not validate crop demand without delivery, timing, and field-level accounting. |
-| Owner Role | Member B |
 | Status | Open |
 
 ---
@@ -163,7 +156,6 @@
 | Impact | Critical |
 | Mitigation | (1) Label ALL irrigation outputs as **"advisory estimates"** — never as prescriptions or commands. (2) Quantify uncertainty where a defensible method and inputs exist; otherwise report that uncertainty is not quantified rather than inventing confidence values. (3) Require explicit human review (irrigation officer) before any operational action. (4) Add a disclaimer on the dashboard: "These values are model estimates for decision support. They should not replace professional irrigation management judgment." (5) Distinguish area-derived gross volume from operational canal release; do not recommend gate operations without delivery and hydraulic data. |
 | Validation Strategy | Review all dashboard text and output labels to confirm "advisory" framing. Verify that uncertainty bounds are displayed alongside deficit values. |
-| Owner Role | Member B |
 | Status | Open |
 
 ---
@@ -179,7 +171,6 @@
 | Impact | Medium |
 | Mitigation | (1) Document the study area, its agro-climatic characteristics, and the specific crops covered. (2) Do NOT claim generalization beyond the study area without explicit validation evidence. (3) If time permits, test on a second area to characterize transferability. (4) Design the pipeline to be parameterizable (crop list, Kc table, calendar) so it can be adapted to new regions with appropriate inputs. |
 | Validation Strategy | If a second study area is tested, compare accuracy metrics between regions. Document which pipeline components are region-specific vs. generic. |
-| Owner Role | All |
 | Status | Open |
 
 ---
@@ -195,7 +186,6 @@
 | Impact | Medium |
 | Mitigation | (1) Test with small spatial extents first before scaling to the full study area. (2) Implement efficient GEE code: server-side filtering, lazy evaluation, avoid `getInfo()` in loops. (3) Cache intermediate results (composites, index stacks) as GEE assets or Cloud Storage exports. (4) Document GEE quota limits encountered and workarounds. (5) Identify fallback data access (Copernicus Open Access Hub, Microsoft Planetary Computer) for critical datasets. |
 | Validation Strategy | Run the full pipeline for a small test area (e.g., 10 km × 10 km) and log computation time, memory usage, and export sizes. Extrapolate to full study area. |
-| Owner Role | Member A |
 | Status | Open |
 
 ---
@@ -211,7 +201,6 @@
 | Impact | Medium |
 | Mitigation | (1) Maximize GEE server-side processing: perform all filtering, compositing, and index computation on GEE before exporting. (2) Export only the final products needed (classified maps, index composites), not raw imagery. (3) Process tiles or sub-regions incrementally rather than the entire area at once. (4) Use efficient data formats (GeoTIFF with LZW compression, Cloud Optimized GeoTIFF). (5) For ML training, extract point samples (not full rasters) from GEE. |
 | Validation Strategy | Estimate total data volume for the full pipeline before starting Phase 1. Confirm that local storage and GEE quotas are sufficient. |
-| Owner Role | Member A |
 | Status | Open |
 
 ---
@@ -227,7 +216,6 @@
 | Impact | Medium |
 | Mitigation | (1) Verify and document the license for every dataset used. (2) Include proper attribution in all outputs, publications, and the dashboard. (3) For potentially restricted datasets (canal boundaries), confirm permissions before use. (4) Maintain a data provenance table: dataset name, source URL, license type, access date, version. |
 | Validation Strategy | Review the data provenance table at each phase gate. Confirm all attributions are present in deliverables. |
-| Owner Role | All |
 | Status | Open |
 
 ---
@@ -237,13 +225,12 @@
 | Field | Value |
 |-------|-------|
 | Category | Operational |
-| Cause | The project scope spans data engineering, machine learning, scientific modelling, geospatial processing, and web application development. Dependencies and unresolved data sources can affect delivery even with explicit owners and sequential handoffs. |
+| Cause | The project scope spans data engineering, machine learning, scientific modelling, geospatial processing, and web application development. Dependencies and unresolved data sources can affect delivery even with reviewed artifacts and documented dependencies. |
 | Consequence | Risk of incomplete features, insufficient validation, or shallow implementation across too many modules. Time pressure may lead to cutting corners on documentation, testing, or scientific rigour. |
 | Likelihood | High |
 | Impact | High |
-| Mitigation | (1) Prioritize the core pipeline (data → classification → stress → deficit) over advanced features. (2) Define clear task ownership per member to avoid duplication and gaps. (3) Set realistic milestones with explicit "minimum viable deliverable" for each phase. (4) Identify which features can be descoped if time runs short (e.g., canal aggregation could use administrative boundaries instead of actual canal commands). (5) Automate repetitive tasks (testing, data processing) early. |
-| Validation Strategy | Review scope and blockers at formal phase gates. Preserve primary ownership; do not silently transfer tasks or weaken scientific acceptance criteria. |
-| Owner Role | All |
+| Mitigation | (1) Prioritize the core pipeline (data → classification → stress → deficit) over advanced features. (2) Track deliverables by milestone and coordinate overlapping changes. (3) Set realistic milestones with explicit "minimum viable deliverable" for each phase. (4) Identify which features can be descoped if time runs short (e.g., canal aggregation could use administrative boundaries instead of actual canal commands). (5) Automate repetitive tasks (testing, data processing) early. |
+| Validation Strategy | Review scope and blockers at formal phase gates. Track reviewed deliverables against the applicable scientific acceptance criteria. |
 | Status | Open |
 
 ---
@@ -257,9 +244,8 @@
 | Consequence | Integration failures at assembly time. Incompatible data formats between modules. Duplicated or contradictory logic. Merge conflicts and rework. |
 | Likelihood | Medium |
 | Impact | High |
-| Mitigation | (1) Define interface contracts (data schemas, file formats, function signatures) BEFORE implementation begins. (2) Designate a contract owner responsible for maintaining interface definitions. (3) Use the named task handoff and reviewer acceptance as integration checkpoints; formal phase gates remain separate. (4) Use version control (Git) with pull request reviews for all code changes. (5) Create integration tests that verify module interfaces. |
+| Mitigation | (1) Define interface contracts (data schemas, file formats, function signatures) BEFORE implementation begins. (2) Maintain interface definitions through the existing shared-contract approval process. (3) Use the named task handoff and reviewer acceptance as integration checkpoints; formal phase gates remain separate. (4) Use version control (Git) with pull request reviews for all code changes. (5) Create integration tests that verify module interfaces. |
 | Validation Strategy | Run end-to-end integration tests at each checkpoint. Verify that module outputs conform to agreed schemas. |
-| Owner Role | All (Member C coordinates) |
 | Status | Open |
 
 ---
@@ -275,7 +261,6 @@
 | Impact | Medium |
 | Mitigation | (1) Use SAR as a complementary observation; do not assume it can replace optical stress indicators or guarantee continuity. (2) When optical data is available, use optical indices as the primary stress signal and SAR as complementary. (3) Document the limitations of SAR-based stress detection clearly. (4) If SAR-only stress detection is attempted, validate against periods with concurrent clear optical data. (5) Consider using SAR primarily for crop classification (where multi-temporal SAR signatures are better established) rather than stress detection. |
 | Validation Strategy | During cloud-free periods, compare SAR-derived stress indicators against optical-derived indicators. Measure agreement rate. |
-| Owner Role | Member A + Member B |
 | Status | Open |
 
 ---
@@ -291,7 +276,6 @@
 | Impact | Critical — **BLOCKER** |
 | Mitigation | (1) Select the strongest verifiable public-data combination under `DEC-14`; do not preselect a state or command. (2) Verify boundary authority/vintage/reuse, field-label semantics and date, point overlap, usable satellite observations, and feasibility of independent spatial evaluation. (3) Treat SRSP Stage I only as the current lead candidate; compare its 433,249 ha attributed ayacut and the Wanaparthy mismatch against alternatives before selection. (4) Document unresolved gaps and keep `DS-09` open until all selection checks pass. |
 | Validation Strategy | Confirm that one selected command has a source-verified geometry and reuse terms, suitable crop labels and spatially independent holdout, usable Sentinel observations for the confirmed study dates, and evidence that can evaluate both project objectives. |
-| Owner Role | All |
 | Status | Open |
 
 ---
@@ -307,7 +291,6 @@
 | Impact | High |
 | Mitigation | (1) Ask the responsible irrigation authority to confirm the TGRAC layer provenance, authoritative version, vintage, `Ayacut_ha` meaning, and reuse terms. (2) Check for an official sub-command boundary if the 433,249 ha SRSP Stage I extent is too large for the pilot. (3) If an appropriate command boundary cannot be verified, defer command-level aggregation; an administrative area may only be reported as an administrative summary under its correct name and scope. |
 | Validation Strategy | Verify source and reuse conditions, geometry validity/topology, attributes, area, and overlap with the accepted study boundary before the F7 milestone. |
-| Owner Role | Member A |
 | Status | Open |
 
 ---

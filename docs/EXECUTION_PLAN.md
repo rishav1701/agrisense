@@ -1,17 +1,17 @@
-# AgriSense Execution Plan (Phases P0 – P6)
+# AgriSense Milestone Roadmap (P0–P6)
 
-> **P0 Status: COMPLETE — approved by the three-member team per project-owner confirmation (2026-10-23); guide sign-off waived by the project owner for the P0 baseline. P1 entry remains blocked by unresolved inputs and decisions.**
+> **P0 Status: COMPLETE — approved by the three-member team per project-owner confirmation (2026-10-23); guide sign-off waived by the project owner for the P0 baseline. Current milestone progress and blockers are recorded in [project status](STATUS.md).**
 
-> **Scope direction:** India-first multi-region design and evidence-led first-pilot review approved by the project owner (2026-10-23; `DEC-10`, `DEC-14`). On 2026-10-31, the owner directed Priyadarshini Jurala/Kharif 2021 as a bounded crop-mapping feasibility pilot. Irrigation advice is deferred; independent performance claims and production scientific outputs remain gated by adequate data and validation. Individual task completion does not close a phase gate.
+> **Scope direction:** India-first multi-region design and evidence-led first-pilot review approved by the project owner (2026-10-23; `DEC-10`, `DEC-14`). On 2026-10-31, the owner directed Priyadarshini Jurala/Kharif 2021 as a bounded crop-mapping feasibility pilot. Irrigation advice is deferred; independent performance claims and production scientific outputs remain gated by adequate data and validation. Deliverable completion does not close a phase gate.
 > **Academic Context:** BACSE291 — Innovative Design Project, VIT Vellore (Fall Semester 2026).
-> **Team Structure:** Member A is Peter Livins (weather, water-balance support, geospatial); Member B is Rishav Raj (satellite data, ML, scientific modelling); Member C is Ashwanth C (application, dashboard, integration). The project owner reports unanimous three-member approval of the P0 baseline and waives guide sign-off for P0; sequential, non-overlapping handoffs are approved.
+> **Shared delivery** — Use the [milestone work breakdown](TASK_ASSIGNMENTS.md) and pick deliverables whose inputs are ready.
 > **Mandatory Rule:** Do not advance between phases without formal gate approval recorded in `docs/STATUS.md`.
 
 ---
 
 ## 1. Roadmap Overview
 
-**Progress policy:** Task completion, workstream readiness, and phase completion are distinct. Per the project owner's 2026-10-31 authorization, assigned software-only P2 implementation and independent work may proceed in parallel where task inputs are satisfied, including with clearly labelled synthetic fixtures. Real-data acquisition, scientific fitting, external releases, and claims still require their evidence/access prerequisites and documented handoffs. A phase is complete only when all phase deliverables and its formal exit gate are satisfied and recorded.
+**Progress policy:** Task completion, workstream readiness, and phase completion are distinct. Per the project owner's 2026-10-31 authorization, software-only P2 implementation and independent work may proceed in parallel where task inputs are satisfied, including with clearly labelled synthetic fixtures. Real-data acquisition, scientific fitting, external releases, and claims still require their evidence/access prerequisites and documented handoffs. A phase is complete only when all phase deliverables and its formal exit gate are satisfied and recorded.
 
 ```
 ┌───────┐     ┌───────┐     ┌───────┐     ┌───────┐     ┌───────┐     ┌───────┐     ┌───────┐
@@ -28,7 +28,7 @@ Architecture  & Contracts   Development   & Contracts   End-to-End    Validation
 ### Objectives
 1. Extract and reconcile all scientific and software requirements from reference materials (`IDP_Review_1_AgriSense (1).pdf` and `mava.pdf`).
 2. Establish system architecture, module boundaries, and inter-module contracts.
-3. Formulate a realistic task allocation for exactly three members with one primary owner per task and explicit shared-file governance.
+3. Define milestone deliverables, dependencies, and review requirements.
 4. Document scientific uncertainties, dataset requirements, and collaboration workflows.
 
 ### Deliverables
@@ -37,7 +37,7 @@ Architecture  & Contracts   Development   & Contracts   End-to-End    Validation
 - `docs/PROJECT_OVERVIEW.md`: Grounded problem statement, objectives (O1–O3), features (F1–F8), gaps (G1–G5).
 - `docs/ARCHITECTURE.md`: Scientific backend and responsive browser dashboard architecture, tradeoffs, and DEC-01 approval record.
 - `docs/EXECUTION_PLAN.md`: Complete phased roadmap (P0–P6).
-- `docs/TASK_ASSIGNMENTS.md`: Work breakdown structure for Members A, B, and C.
+- `docs/TASK_ASSIGNMENTS.md`: Deliverables and acceptance criteria by milestone.
 - `docs/DATA_REQUIREMENTS.md`: Dataset inventory (S1, S2, ERA5-Land, ground-truth, canal vectors).
 - `docs/API_CONTRACTS.md`: Formal data models and schemas (CON-01 to CON-09).
 - `docs/TEAM_WORKFLOW.md`: Git branching, PR review, and dispute protocol.
@@ -47,9 +47,9 @@ Architecture  & Contracts   Development   & Contracts   End-to-End    Validation
 - `docs/risks/SCIENTIFIC_RISKS.md`: Comprehensive risk register (RISK-01 to RISK-17).
 - `.gitignore` and `.env.example`.
 
-### Roles & Responsibilities
-- **Primary Owner:** All members (co-designed with AI architect).
-- **Reviewer:** All three human team members. The project owner waived guide sign-off for the P0 baseline.
+### Review
+
+All three human team members. The project owner waived guide sign-off for the P0 baseline.
 
 ### Dependencies
 - Access to reference documents and repository setup.
@@ -62,9 +62,8 @@ Architecture  & Contracts   Development   & Contracts   End-to-End    Validation
 
 ### P1 Entry Gate Conditions (Preventing Progression from P0 to P1)
 - The Phase 0 baseline is approved by all three members per the project owner’s confirmation; guide sign-off is waived by the project owner for this baseline.
-- Role-to-name mapping and the sequential allocation plan are approved as part of the Phase 0 baseline.
 - The API contract amendment has unanimous approval from all three members (2026-10-23).
-- The project owner reports all-member approval to proceed with remaining work and reviews (2026-10-31), and explicitly authorized continuation of assigned work. The bounded Jurala/Kharif 2021 pilot is selected; class scope is limited by available labels. GEE access, source reuse limits, and independent validation remain evidence prerequisites for live acquisition/scientific claims, not approval prerequisites for software-only implementation.
+- The project owner reports all-member approval to proceed with remaining work and reviews (2026-10-31), and explicitly authorized continuation of in-scope work. The bounded Jurala/Kharif 2021 pilot is selected; class scope is limited by available labels. GEE access, source reuse limits, and independent validation remain evidence prerequisites for live acquisition/scientific claims, not approval prerequisites for software-only implementation.
 
 ---
 
@@ -87,21 +86,20 @@ Independent foundation tasks may start when their own inputs are satisfied; pilo
 - Mock fixture generator in `tests/fixtures/` producing synthetic data adhering strictly to `CON-01` through `CON-09`.
 - Verified GEE connection script (`scripts/verify_gee.py`).
 
-### Ordered P1 Handoffs
-1. Ashwanth C: `T-P1-SH-001` environment/tooling.
-2. Ashwanth C: `T-P1-SH-002` schemas, with Peter and Rishav sign-off.
-3. Ashwanth C: `T-P1-SH-003` browser/API boundary under owner-selected DEC-01 and reported all-member approval to proceed.
-4. Peter: `T-P1-DE-001` GEE setup.
-5. Rishav: `T-P1-SC-001` explicitly synthetic software fixtures.
-6. Proposed: `T-P1-SH-004` regional profile/provenance specification after team confirms the task and its owner.
-7. Peter and Rishav may independently complete `T-P1-DE-002` and `T-P1-SC-002` source inventories in their separate files; these inform but do not finalize AOIs or prove label suitability.
+### P1 deliverable dependencies
+1. `T-P1-SH-001` environment/tooling.
+2. `T-P1-SH-002` schemas, with the required shared schema review.
+3. `T-P1-SH-003` browser/API boundary under owner-selected DEC-01 and reported all-member approval to proceed.
+4. `T-P1-DE-001` GEE setup.
+5. `T-P1-SC-001` explicitly synthetic software fixtures.
+6. `T-P1-SH-004` regional profile/provenance specification after shared schemas are accepted.
+7. The team can independently complete `T-P1-DE-002` and `T-P1-SC-002` source inventories in separate source-inventory files; these inform but do not finalize AOIs or prove label suitability.
 
 The handoff order remains sequential within each dependent data workstream. Owner authorization allows independent software-only P2 implementation to proceed before formal P1 closure where inputs are satisfied. No live provider query or scientific result is authorized by synthetic tests.
 
-### Roles & Responsibilities
-- **Lead Owner:** Member C (Application, Environment & Contracts Coordinator).
-- **Contributors:** Member A (GEE authentication setup), Member B (Model contract review).
-- **Reviewers:** All members must review and sign off on `src/contracts/schemas.py`.
+### Review
+
+All members must review and sign off on `src/contracts/schemas.py`.
 
 ### Dependencies
 - Approval of Phase P0 deliverables.
@@ -126,26 +124,21 @@ The handoff order remains sequential within each dependent data workstream. Owne
 
 ---
 
-## Phase P2: Sequential Implementation Workstreams
+## Phase P2: Module Implementation and Handoffs
 
 ### Objectives
-1. Implement isolated modules in sequential, non-overlapping stages with formal handoff packages; do not use another member’s daily progress as a prerequisite.
-2. Member B (Rishav) completes Sentinel-1/2 and satellite feature/time-series preparation (`T-P2-DE-002`, `003`, `005`); Member A (Peter) then completes ERA5-Land and cross-source assembly (`T-P2-DE-004`, `006`).
-3. Member B (Rishav) implements the scientific models sequentially after the accepted complete `CON-03` data handoff: classifier, phenology, then stress model, respecting sourced-label and method blockers. Synthetic fixtures support software tests only; scientific claims and calibration require sourced evidence.
-4. Member A (Peter) completes water-balance and canal-geospatial outputs (`T-P2-SC-005`, `T-P2-AP-001`); Member C (Ashwanth C) connects the API/dashboard after required producer outputs and their handoffs exist. DEC-01 approval to proceed is reported complete.
+1. Implement modules against the approved interfaces. Independent software work can proceed in parallel when inputs are ready.
+2. Review the Sentinel-1/2 and weather packages before accepting the merged `CON-03` data stack.
+3. Use accepted observations and suitable labels for the crop-mapping workflow. Follow the documented scientific prerequisites for additional products.
+4. Connect the API and dashboard to accepted producer outputs under the approved browser/API boundary.
 
 ### Deliverables
-- **Stage 1 — Member B (Rishav):** `T-P2-DE-002`, `T-P2-DE-003`, `T-P2-DE-005` — satellite package.
-- **Stage 2 — Member A (Peter):** `T-P2-DE-004`, `T-P2-DE-006` — ERA5-Land and complete `CON-03` assembly.
-  - Satellite tests in the task-owned `tests/data/` files.
-- **Stage 3 — Member B (Rishav):** `T-P2-SC-002`, `003`, `004` — classification, phenology, stress.
-- **Stage 4 — Member A (Peter):** `T-P2-SC-005`, `T-P2-AP-001` — approved water-balance method and canal aggregation.
-  - Task-owned model tests in `tests/models/`; synthetic inputs are software fixtures only.
-- **Stage 5 — Member C (Ashwanth C):** `T-P2-AP-002`, `003` — responsive dashboard and charts/exports, after `T-P1-SH-003` boundary approval.
-- API/browser boundary must be documented and approved before API implementation; `T-P3-IN-001` follows all accepted P2 handoffs.
 
-### Roles & Responsibilities
-- The primary owner and independent reviewer for every task are listed in `docs/TASK_ASSIGNMENTS.md`; sequential stage handoffs are required before the next owner starts dependent work.
+- Sentinel-1/2 and satellite time-series package (`T-P2-DE-002`, `T-P2-DE-003`, `T-P2-DE-005`).
+- ERA5-Land products and complete observation assembly (`T-P2-DE-004`, `T-P2-DE-006`).
+- Classifier, phenology and stress modules (`T-P2-SC-002`–`T-P2-SC-004`), subject to scope and scientific prerequisites.
+- Water balance and canal summaries (`T-P2-SC-005`, `T-P2-AP-001`) when the relevant scope, methods, and data are approved.
+- Responsive dashboard, temporal charts, and exports (`T-P2-AP-002`, `T-P2-AP-003`), with producer-backed functionality after reviewed handoffs.
 
 ### Dependencies
 - Successful completion of Phase P1, required upstream handoffs, and frozen `src/contracts/schemas.py`; DEC-01 approval to proceed is reported complete.
@@ -156,7 +149,7 @@ The handoff order remains sequential within each dependent data workstream. Owne
 - Offline software tests should not require live GEE/network access; data acquisition checks are separate smoke tests.
 
 ### Definition of Done
-- Each task owner’s branch passes its defined acceptance criteria and tests, with the designated reviewer’s handoff recorded. Individual task completion does not complete a phase.
+- Each deliverable passes its defined acceptance criteria and tests, with review recorded. Deliverable completion does not complete a phase.
 - Each module consumes and produces valid contract objects.
 
 ### Gate Conditions (Preventing Progression to P3)
@@ -171,8 +164,8 @@ The handoff order remains sequential within each dependent data workstream. Owne
 
 ### Objectives
 1. Connect module outputs to downstream module inputs on feature integration branches.
-2. Verify that accepted data outputs from Member A feed Member B's models.
-3. Verify that Member B's scientific outputs feed into Member C's spatial aggregator, Python API, and responsive browser dashboard.
+2. Verify that accepted observation outputs feed the scientific models.
+3. Verify that accepted scientific outputs feed the Python API, responsive dashboard, and any in-scope spatial summaries.
 4. Resolve edge cases, coordinate transformations, missing pixel handling, and NaN propagation.
 
 ### Deliverables
@@ -181,16 +174,15 @@ The handoff order remains sequential within each dependent data workstream. Owne
 - Working prototype dashboard displaying sample/cached pipeline runs.
 - Integration verification report in `docs/STATUS.md`.
 
-### Roles & Responsibilities
-- **Lead Owner:** Member C (Application & Integration).
-- **Contributors:** Member A and Member B.
-- **Reviewers:** Full team joint review.
+### Review
+
+Full team joint review.
 
 ### Dependencies
-- Completion of all P2 workstreams.
+- Acceptance of the P2 deliverables required by the approved pilot scope.
 
 ### Testing and Validation Requirements
-- End-to-end pipeline execution from cached sample input rasters to final canal-aggregated tables and Folium map layers.
+- End-to-end pipeline execution from permitted cached inputs to the approved pilot dashboard outputs. Verify additional products when they are in scope.
 - Contract validation on every inter-module data exchange.
 - Zero silent failure or uncaught NaN / divide-by-zero errors in scientific calculations.
 
@@ -221,16 +213,14 @@ The handoff order remains sequential within each dependent data workstream. Owne
 - Canal-boundary summaries of estimated depth (mm) and, if approved and supported, area-derived volume with assumptions; no gate-release prescription.
 - Responsive browser dashboard displaying available observations, estimates, candidate indicators, and their limitations; production views remain gated by upstream products and evidence.
 
-### Roles & Responsibilities
-- **Satellite & Met Processing:** Member A.
-- **Scientific Model Execution:** Member B.
-- **Dashboard Data Binding & Display:** Member C.
-- **Reviewers:** All members.
+### Review
+
+All members.
 
 ### Dependencies
 - Confirmed study area boundary (`config/study_area.geojson`).
 - Confirmed ground-truth training set for target crops.
-- Acquired canal boundary shapefile (`data/canals/`).
+- A sourced and accepted command boundary for any future canal aggregation (`DEC-13`).
 
 ### Testing and Validation Requirements
 - Verification of spatial alignment (CRS, pixel grid, bounds) across S1, S2, and ERA5-Land.
@@ -264,10 +254,9 @@ The handoff order remains sequential within each dependent data workstream. Owne
 - Uncertainty bounds report documenting ERA5-Land downscaling limitations and $K_c$ parameter sensitivity.
 - Evaluator scripts in `src/evaluation/metrics.py`.
 
-### Roles & Responsibilities
-- **Lead Owner:** Member B (Scientific Models & Validation).
-- **Contributors:** Member A (Spatial data integrity), Member C (Visualization of evaluation charts).
-- **Reviewers:** Project Guide (Dr. Muthuraja S).
+### Review
+
+Project Guide (Dr. Muthuraja S).
 
 ### Dependencies
 - Successful completion of Phase P4 real-data execution.
@@ -305,10 +294,9 @@ The handoff order remains sequential within each dependent data workstream. Owne
 - Demonstration video or walkthrough script.
 - Clean Git history on `main` with all release tags applied.
 
-### Roles & Responsibilities
-- **Lead Owner:** Member C (Dashboard, Presentation & Demonstration).
-- **Contributors:** Member A (Data engineering documentation), Member B (Scientific methodology documentation).
-- **Reviewers:** Project Guide & External Review Panel.
+### Review
+
+Project Guide & External Review Panel.
 
 ### Dependencies
 - Completion of Phase P5 scientific validation.
@@ -327,9 +315,9 @@ The handoff order remains sequential within each dependent data workstream. Owne
 
 | Gate | Target Milestone | Approvers | Blocker Criteria |
 |:---|:---|:---|:---|
-| **Gate 0** | Phase P0 -> P1 | All 3 Members | P0 baseline approval and ownership are recorded; phase remains open until the P1 deliverables are accepted. Independent P1 tasks may begin when their own dependencies are satisfied. |
+| **Gate 0** | Phase P0 -> P1 | All 3 Members | P0 baseline approval is recorded. Independent P1 tasks may begin when their dependencies are satisfied. |
 | **Gate 1** | Phase P1 -> P2 | All 3 Members | Unstable environment, broken tests, unapproved contract schemas |
-| **Gate 2** | Phase P2 -> P3 | Member A, B, C | Unit test failures, contract violations, unmerged rogue code |
+| **Gate 2** | Phase P2 -> P3 | All 3 Members | Unit test failures, contract violations, unmerged rogue code |
 | **Gate 3** | Phase P3 -> P4 | All 3 Members | Broken pipeline integration, coordinate misalignment, memory exhaustion |
 | **Gate 4** | Phase P4 -> P5 | Project Guide & Team | Inability to run on real data, missing study area or ground-truth |
 | **Gate 5** | Phase P5 -> P6 | Project Guide & Team | Unsupported claims, missing independent validation, unresolved uncertainty, or unaddressed false alarms |

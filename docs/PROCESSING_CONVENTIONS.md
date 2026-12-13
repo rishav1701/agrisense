@@ -2,7 +2,7 @@
 
 > **The project owner reports all-member approval to proceed with the work and reviews (2026-10-31).** The entries below remain candidate processing conventions; AOI-specific parameters and scientific choices require source inputs and evidence. No processing outputs or scientific results are implied. This document does not amend `docs/API_CONTRACTS.md`.
 
-## Rishav satellite learning notes — source facts, not approved processing choices
+## Satellite learning notes — source facts, not approved processing choices
 
 These notes support `T-P2-DE-002` and `T-P2-DE-003` research only. AOI-specific ingestion and implementation remain gated by the P1 handoffs, Gate 0/Gate 1, verified study area and period, provider access, and review of the processing choices below.
 
@@ -72,8 +72,8 @@ These notes support `T-P2-DE-002` and `T-P2-DE-003` research only. AOI-specific 
 - Preserve native grid/time resolution and source units. Convert accumulated quantities using documented interval semantics and unit conversions before water-balance use.
 - Aggregate to a declared local-day convention/time zone and document missing hours/days. Preserve provenance, band names and conversion code.
 - ERA5-Land is a coarse meteorological/reanalysis input (approximately 0.1° grid); resampling to a 10 m display grid does not create 10 m weather information. Do not present a simplified balance as direct soil-moisture measurement.
-- The Earth Engine `ECMWF/ERA5_LAND/DAILY_AGGR` catalog describes `_sum` flow bands as accumulated values carried by the following day's 00:00 UTC image, representing the preceding day; non-flow bands are daily means. It also warns that accumulated bands can contain negative or unusually high values from GRIB packing. Preserve the collection timestamp and accumulation interval, inspect questionable values, and document any quality handling. This is source semantics, not an approved local-day convention or a choice of ET₀ inputs. See the [Earth Engine ERA5-Land Daily Aggregates catalog](https://developers.google.com/earth-engine/datasets/catalog/ECMWF_ERA5_LAND_DAILY_AGGR).
-- The exact ERA5-Land bands, treatment of accumulated radiation/precipitation, wind-height conversion, vapor-pressure derivation, and UTC-versus-local-day convention remain open for Member A/Member B review under `DEC-06`. Do not derive or publish ET₀ until these are resolved and the required inputs are available.
+- Earth Engine builds `_sum` bands in `ECMWF/ERA5_LAND/DAILY_AGGR` from the next day's first hourly source step, which holds the preceding day's accumulation. Keep the daily asset's own timestamp and check its interval before joining it to other inputs. The collection also supplies daily means and selected daily minima and maxima. It also warns that accumulated bands can contain negative or unusually high values from GRIB packing. Preserve the collection timestamp and accumulation interval, inspect questionable values, and document any quality handling. This is source semantics, not an approved local-day convention or a choice of ET₀ inputs. See the [Earth Engine ERA5-Land Daily Aggregates catalog](https://developers.google.com/earth-engine/datasets/catalog/ECMWF_ERA5_LAND_DAILY_AGGR).
+- The exact ERA5-Land bands, treatment of accumulated radiation/precipitation, wind-height conversion, vapor-pressure derivation, and UTC-versus-local-day convention remain open for the weather and observation-stack review under `DEC-06`. Do not derive or publish ET₀ until these are resolved and the required inputs are available.
 
 ## Spatial grid and study area
 

@@ -8,8 +8,8 @@
 2. Select or create a Google Cloud Project. Register it for Earth Engine noncommercial use (appropriate for eligible academic research) or commercial use as applicable; do not infer eligibility.
 3. Enable the Earth Engine API on that project.
 4. Ensure the account has permission to use the project. Follow the organization's Cloud IAM policy; project creation/registration may require an administrator.
-5. Install the Earth Engine Python API in the project's environment (`pip install earthengine-api`), authenticate locally (`earthengine authenticate` or `ee.Authenticate()`), and initialize using `EE_PROJECT_ID`. Never send credentials or OAuth tokens to the repository or this chat.
-6. Run `python scripts/verify_gee.py` from the repository root in that environment. It initializes through `src/data/gee_auth.py` and probes metadata access for the three listed collections. Share only the pass/fail output and a redacted project identifier if the team needs to diagnose it.
+5. Install the pinned development requirements from the [README](../README.md#development-prerequisites). From the project root on Windows, run `.\.venv\Scripts\earthengine.exe authenticate` and sign in with an authorized account. Keep credentials local.
+6. Set `EE_PROJECT_ID` for this terminal to the authorized project documented in `.env.example`, then run `.\.venv\Scripts\python.exe -m scripts.verify_gee` from the repository root. It initializes through `src/data/gee_auth.py` and probes metadata access for the three listed collections. Share only the pass/fail output and a redacted project identifier if the team needs to diagnose it.
 
 Google documents that Earth Engine calls route through a Cloud project; it must have the API enabled, be registered for commercial/noncommercial use, and grant appropriate permissions. Python uses `ee.Authenticate()` and `ee.Initialize(project="...")`. See [access](https://developers.google.com/earth-engine/guides/access) and [authentication](https://developers.google.com/earth-engine/guides/auth).
 
@@ -28,4 +28,14 @@ Expected output is three lines indicating accessible collections. This proves au
 
 ## Current project state
 
-The authentication helper and metadata verification script are implemented and covered by mocked software tests. Earth Engine account/project access has not been tested from this workspace. On 2026-10-24, the local check found no `gcloud` executable, no `earthengine` CLI, and no installed Python `earthengine-api` package. Install the package in the project's approved environment and configure a local authentication method before the live probe can run. The required team-side input is a successfully configured project and the non-sensitive result of the three collection probes. See task `T-P1-DE-001` in `docs/TASK_ASSIGNMENTS.md` (owned by Member A).
+The 2026-11-28 authenticated probe retrieved collection metadata for Sentinel-1 GRD, Sentinel-2 SR Harmonized, and ERA5-Land Daily Aggregated. Each execution environment still needs local authentication. See `T-P1-DE-001` in the [milestone work breakdown](TASK_ASSIGNMENTS.md) for verification scope and [project status](STATUS.md) for remaining work.
+
+## Jurala weather source export
+
+After the metadata probe succeeds, use the same terminal to request the pilot image dates and keep the raw output in the ignored cache.
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.acquire_era5land_daily_aoi --aoi config/study_area.geojson --start-date 2021-08-27 --end-date 2021-10-22 --output data/cache/jurala_era5land_2021_daily_source.json
+```
+
+The command uses the established pilot query interval with an exclusive end date. It requests a small bounding rectangle on the provider's native grid and preserves Earth Engine image IDs, UTC timestamps, source units, and nulls. The saved diagnostics identify dates without returned rows and count negative flow-band values for review. The candidate fields support later weather review. Crop evapotranspiration and local-day aggregation need their own reviewed inputs and methods. [ERA5-Land collection and attribution](https://developers.google.com/earth-engine/datasets/catalog/ECMWF_ERA5_LAND_DAILY_AGGR) · [Native-grid request API](https://developers.google.com/earth-engine/apidocs/ee-imagecollection-getregion)

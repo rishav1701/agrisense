@@ -1,5 +1,7 @@
 # Gate Remediation and Demo-Safe Build Plan
 
+> This checkpoint records earlier work. See [project status](STATUS.md) and the [milestone work breakdown](TASK_ASSIGNMENTS.md) for current deliverables and dependencies.
+
 **Checkpoint:** 2026-10-29. This is a working gate register, not an assertion that data-use permission, member review, scientific validation, or production readiness has been obtained. The current presentation demo remains the existing no-data foundation demo on `main`; this work stays isolated on `feat/T-P2-SC-002-scientific-foundation`.
 
 ## Gate register

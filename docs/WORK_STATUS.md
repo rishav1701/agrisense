@@ -1,5 +1,7 @@
 # AgriSense Work Status — Data Readiness
 
+> This checkpoint records earlier work. See [project status](STATUS.md) and the [milestone work breakdown](TASK_ASSIGNMENTS.md) for current deliverables and dependencies.
+
 > Updated: 2026-10-31 (Asia/Kolkata)
 > Scope: prerequisite/data audit requested by the project owner. This is not project phase or task completion approval.
 

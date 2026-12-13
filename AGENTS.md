@@ -6,8 +6,8 @@ AgriSense is an academic project for automated crop-type classification, growth-
 
 ## Before You Start
 
-1. Read `docs/STATUS.md` for current phase and blockers.
-2. Read your assigned task in `docs/TASK_ASSIGNMENTS.md`.
+1. Read `docs/STATUS.md` for milestone progress and blockers.
+2. Read the relevant milestone and deliverable in `docs/TASK_ASSIGNMENTS.md`.
 3. Read relevant contracts in `docs/API_CONTRACTS.md`.
 4. Read relevant decisions in `docs/DECISIONS.md`.
 5. Do **not** read unrelated files or modules unless a dependency requires it.
@@ -31,7 +31,6 @@ AgriSense is an academic project for automated crop-type classification, growth-
 - Format with `black`; lint with `ruff`; sort imports with `isort`.
 - Unit tests for all non-trivial functions; use `pytest`.
 - No credentials, API keys, or secrets in code or commits.
-- Follow the file-ownership boundaries in `docs/TASK_ASSIGNMENTS.md`.
 
 ## Git Rules
 
@@ -40,12 +39,12 @@ AgriSense is an academic project for automated crop-type classification, growth-
 - Reference your task ID in commits and PRs.
 - Never force-push to `main`. Never rewrite shared history.
 - Never commit: reference PDFs, satellite datasets, large rasters, credentials, model artifacts.
-- Do not delete or overwrite files you do not own without approval.
+- Get approval before deleting or overwriting existing files outside the milestone deliverable. Preserve other contributors’ changes.
 
 ## Task Discipline
 
-- Work only on your assigned task. Do not broaden scope without approval.
-- Respect file-ownership boundaries (see `docs/TASK_ASSIGNMENTS.md`).
+- Work within the requested milestone deliverable. Get approval before broadening scope.
+- Coordinate overlapping changes through pull requests and use reviewed upstream artifacts for dependent work.
 - Changes to shared contracts require approval from all team members.
 - Update `docs/STATUS.md` at meaningful checkpoints.
 - Record decisions and open questions in `docs/DECISIONS.md`.
