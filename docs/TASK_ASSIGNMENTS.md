@@ -11,7 +11,9 @@ Rishav Raj, Peter Livins and Ashwanth C may pick any available task. Claim a tem
 
 ### Rishav Raj’s current work — 2026-12-29
 
-**Ready for review — `T-P2-DE-003`, Sentinel-1 study-area masking.** Rishav Raj completed the masking fix and regression tests in [`f9d53a3`](https://github.com/rishav1701/agrisense/commit/f9d53a39ff966e9fc0de624354943ec23055683f) on `fix/T-P2-DE-003-jurala-aoi-mask`. Integration is pending. Coordinate overlapping edits to `scripts/acquire_jurala_s1_stack.py` and `tests/data/test_acquire_jurala_s1_stack.py` with Rishav until the fix lands.
+**Claimed — `T-P2-DE-002`, Sentinel-2 daily mosaics.** Rishav Raj is implementing offline reconstruction of Jurala products from the existing acquisition manifest and four tiles per date on `feat/T-P2-DE-002-jurala-s2-mosaics`. Coordinate overlapping edits to `scripts/build_jurala_s2_products.py`, `tests/data/test_build_jurala_s2_products.py` and the reproduction notes with Rishav.
+
+**Integrated — `T-P2-DE-003`, Sentinel-1 study-area masking.** [Merge 2ef518e](https://github.com/rishav1701/agrisense/commit/2ef518e1a6a76a28ff0fc02996a67069baee76e5) brought the fix and regression tests into `integration/pilot`. The masking work is no longer an active claim.
 
 **Merged software work.** [PR #8](https://github.com/rishav1701/agrisense/pull/8) brought the [PR #7](https://github.com/rishav1701/agrisense/pull/7) cache and chart fixes (`T-P2-DE-006`, `T-P2-AP-003`), satellite coverage summaries (`T-P2-DE-005`), and classifier and phenology optimizations (`T-P2-SC-002`, `T-P2-SC-003`) into `main`. Those edits are no longer active claims. Scientific review and data handoffs remain open.
 
@@ -151,6 +153,7 @@ Any contributor may proceed with software-only satellite-stage work in parallel 
 #### Workstream 1: Satellite Processing
 
 #### `T-P2-DE-002`: Sentinel-2 Optical Data Ingestion & Cloud Masking
+- **Claimed (2026-12-29, Rishav Raj).** Build daily float32 NDVI, EVI and validity products from cached quadrants. Validate grid alignment, project the AOI, preserve missingness and check reproducibility without altering provider filters or resampling rules.
 - **Objective:** Query Sentinel-2 L2A Surface Reflectance, apply cloud/shadow masking via documented quality bands, and calculate selected optical indices (NDVI, EVI, `NDWI_MCF` and/or `NDWI_GAO`).
 
 - **Relevant files (shared):** `src/data/sentinel2.py`, `tests/data/test_sentinel2.py`
@@ -175,7 +178,7 @@ Any contributor may proceed with software-only satellite-stage work in parallel 
 - **Testing Requirements:** Unit tests on speckle filter logic and backscatter ratio calculations.
 - **Blockers:** Confirm radar orbit preference (ascending vs. descending).
 - **Status (2026-11-26):** Public Sentinel-1 RTC metadata discovery returned four items in the selected AOI/date interval. This is catalog availability only; no asset was extracted, multi-date orbit strategy selected, or SAR preprocessing/handoff completed.
-- **Masking fix complete on branch (2026-12-29, Rishav Raj).** The Jurala GRD mosaic transforms the study boundary into the raster CRS and rejects an empty footprint before replacing an output. Fresh and cached grid summaries distinguish AOI pixel centers from valid observations. Five regression tests passed. See [verification details](STATUS.md#42-sentinel-1-masking-fix--2026-12-29). Integration, orbit and filtering decisions, and scientific acceptance remain open.
+- **Masking fix integrated into `integration/pilot` (2026-12-29, Rishav Raj).** The Jurala GRD mosaic transforms the study boundary into the raster CRS and rejects an empty footprint before replacing an output. Fresh and cached grid summaries distinguish AOI pixel centers from valid observations. Five regression tests passed. See [verification details](STATUS.md#42-sentinel-1-masking-fix--2026-12-29). Orbit and filtering decisions and scientific acceptance remain open.
 
 #### `T-P2-DE-005`: Satellite Feature and Time-Series Stack
 - **Objective:** Prepare Sentinel-1 and Sentinel-2 features/time series on the approved grid and temporal convention, preserving modality provenance.
