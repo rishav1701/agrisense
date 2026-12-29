@@ -72,6 +72,34 @@ If you only have the daily satellite products, first run `python -m scripts.buil
 
 Open **Temporal analytics**, select **Choose JSON** and load the exported file. Sentinel-2 supplies NDVI and EVI. Sentinel-1 supplies VV and VH in dB and their unitless linear VH/VV ratio. Each sensor retains its own acquisition dates. Midnight UTC labels the day of the mosaic and does not indicate the overpass time. A gap means the pixel's mask excluded that observation. The CSV retains the missing reason, units, source, cell position and provisional status.
 
+### Preview weather and check ET₀ inputs
+
+Run these commands from the repository root with the science dependencies installed. Use the `weather` subdirectory produced by `scripts.prepare_jurala_handoff`. If you have only the original daily ERA5-Land GeoTIFFs and acquisition manifest under `data/cache/satellite-handoff/era5land`, first run `python -m scripts.build_jurala_weather_cache --cache-dir data/cache/jurala-handoff/weather` with a new destination. Git does not include these data files.
+
+List the weather cell centers inside the study area. This PowerShell example selects the first listed cell for a preview. Choose another entry by changing the index. Weather and satellite row numbers refer to different grids.
+
+```powershell
+$weatherDir = "data/cache/jurala-handoff/weather"
+$weatherGrid = .\.venv\Scripts\python.exe -m scripts.export_weather_temporal_view --weather-dir $weatherDir --list-cells | ConvertFrom-Json
+$weatherGrid.cells
+$weatherCell = $weatherGrid.cells[0]
+.\.venv\Scripts\python.exe -m scripts.export_weather_temporal_view --weather-dir $weatherDir --row $weatherCell.row --column $weatherCell.column --output data/outputs/weather.json
+```
+
+Under **Temporal analytics**, choose **Choose JSON** and open `data/outputs/weather.json`. Select a weather variable or all variables and set the date range. **Download CSV** exports the same selection. The end date is exclusive. Missing UTC days, masked cells and invalid numbers appear as gaps with reasons in the CSV. Dated quality warnings describe the full imported series. Suspect finite values stay visible for review.
+
+The charts display daily temperature and dew point in °C, total precipitation in mm, signed 10 m wind components in m/s, net solar and thermal energy in MJ/m² and pressure in kPa. The source units and conversions accompany each series. Each view represents one coarse ERA5-Land reanalysis cell. The source UTC dates are preserved.
+
+To check every in-area weather cell, run the following command. Choose a new filename for each output. Omit `--output` to print the report instead.
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.check_et0_inputs --weather-dir $weatherDir --output data/outputs/et0-inputs.json
+```
+
+The report checks candidate inputs for daily temperature extrema, dew point, pressure, both 10 m wind components and both radiation totals. It separates absent UTC days from band issues on present days. It counts a cell with multiple candidate issues only once per day. Mean temperature and precipitation have separate context flags. Negative wind components and net thermal radiation are allowed.
+
+Exit code `1` means a day is missing or a candidate input needs review. Exit code `0` means the candidate checks found no issues, even if context flags exist. Invalid source metadata or an unreadable cache prevents the audit. Neither command calculates ET₀. The day convention, wind-height conversion, vapor-pressure derivation and reference-surface radiation method still need scientific review.
+
 ## Current limits
 
 - No producer-backed product API or automated product ingestion is connected.
