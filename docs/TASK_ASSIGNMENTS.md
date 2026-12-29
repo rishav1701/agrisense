@@ -11,7 +11,9 @@ Rishav Raj, Peter Livins and Ashwanth C may pick any available task. Claim a tem
 
 ### Rishav Raj’s current work — 2026-12-29
 
-**Ready for review — `T-P2-AP-003`, satellite pixel export.** Rishav Raj pushed [573091a](https://github.com/rishav1701/agrisense/commit/573091a0f3e74f1326b64140f1edc98238885dba) to `feat/T-P2-AP-003-satellite-temporal-export`. Coordinate edits to `scripts/export_satellite_temporal_view.py`, `tests/dashboard/test_satellite_temporal_export.py` and `docs/USER_GUIDE.md` with Rishav until integration. The frontend and API are unchanged.
+**Claimed — `T-P2-SC-002`, georeferenced classifier export.** Rishav Raj is connecting the existing prediction arrays to `CON-04` on `feat/T-P2-SC-002-classification-geotiff`. Coordinate changes to `src/models/classification_export.py`, `tests/models/test_classification_export.py` and the reproduction notes with Rishav. Verification is synthetic only.
+
+**Integrated — `T-P2-AP-003`, satellite pixel export.** [Merge b1bfa02](https://github.com/rishav1701/agrisense/commit/b1bfa0257587fbf14116f63cbff4c4650b1f6f62) brought the exporter, tests and user guide into `integration/pilot`. This export is no longer an active claim.
 
 **Ready for review — `T-P5-SC-007`, spatial holdout metrics software.** Rishav Raj pushed [42891d1](https://github.com/rishav1701/agrisense/commit/42891d1620676b34116393e962d3b6763f5c7043) to `feat/T-P5-SC-007-spatial-holdout-metrics`. Coordinate edits to `src/evaluation/`, `tests/evaluation/test_metrics.py` and `docs/VALIDATION_REPORT.md` with Rishav until integration. No pilot scores were generated.
 
@@ -237,6 +239,7 @@ Any contributor may proceed with software-only satellite-stage work in parallel 
 #### Workstream 3: Scientific Modelling
 
 #### `T-P2-SC-002`: Random Forest Multi-Temporal Crop Classifier
+- **Claimed (2026-12-29, Rishav Raj).** Export class estimates and model-relative uncertainty with the input grid, label and split provenance, and a `CON-04` manifest. Verify mask and metadata preservation on synthetic data. No changes to the classifier method or shared contracts.
 - **Objective:** Implement the approved Random Forest configuration using sourced labels and seasonal features to generate crop maps on the declared analysis grid and uncertainty outputs.
 
 - **Relevant files (shared):** `src/models/classifier.py`, `tests/models/test_classifier.py`
@@ -326,7 +329,7 @@ Any contributor may proceed with software-only satellite-stage work in parallel 
 - **Status (2026-11-26):** Reviewed the dashboard copy against the configured pilot and readiness API, and corrected text that implied no pilot had been selected or that observations were already available. Responsive dashboard and API-backed readiness states are present. Interactive scientific layers remain blocked on reviewed producer outputs and handoffs; the current task is not fully accepted as a data-connected map dashboard.
 
 #### `T-P2-AP-003`: Temporal Analytics Charts & Tabular Export Module
-- **Satellite pixel export ready for review (2026-12-29, Rishav Raj).** The exporter preserves independent sensor dates, units, masks and provenance. The existing dashboard parser and CSV exporter accepted the provisional view. See [status section 49](STATUS.md). Scientific acceptance and live API integration remain open.
+- **Satellite pixel export integrated (2026-12-29, Rishav Raj).** The exporter preserves independent sensor dates, units, masks and provenance. The existing dashboard parser and CSV exporter accepted the provisional view. See [status section 49](STATUS.md). Scientific acceptance and live API integration remain open.
 - **Objective:** Implement field analytics displaying available NDVI/EVI/SAR trajectories, estimated growth-stage transition markers, and downloadable CSV summary tables. Chart library and browser interaction patterns follow approved DEC-01 architecture.
 
 - **Relevant files (shared):** `frontend/`, `src/dashboard/`, `tests/dashboard/` (exact paths follow approved DEC-01 architecture)
