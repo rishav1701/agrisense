@@ -11,7 +11,7 @@ Rishav Raj, Peter Livins and Ashwanth C may pick any available task. Claim a tem
 
 ### Rishav Raj’s current work — 2026-12-29
 
-**Claimed — `T-P2-DE-003`, Sentinel-1 study-area masking.** Rishav Raj is handling the Jurala mosaic coordinate conversion and regression tests on `fix/T-P2-DE-003-jurala-aoi-mask`. Coordinate overlapping edits to `scripts/acquire_jurala_s1_stack.py` and `tests/data/test_acquire_jurala_s1_stack.py` with Rishav.
+**Ready for review — `T-P2-DE-003`, Sentinel-1 study-area masking.** Rishav Raj completed the masking fix and regression tests in [`f9d53a3`](https://github.com/rishav1701/agrisense/commit/f9d53a39ff966e9fc0de624354943ec23055683f) on `fix/T-P2-DE-003-jurala-aoi-mask`. Integration is pending. Coordinate overlapping edits to `scripts/acquire_jurala_s1_stack.py` and `tests/data/test_acquire_jurala_s1_stack.py` with Rishav until the fix lands.
 
 **Merged software work.** [PR #8](https://github.com/rishav1701/agrisense/pull/8) brought the [PR #7](https://github.com/rishav1701/agrisense/pull/7) cache and chart fixes (`T-P2-DE-006`, `T-P2-AP-003`), satellite coverage summaries (`T-P2-DE-005`), and classifier and phenology optimizations (`T-P2-SC-002`, `T-P2-SC-003`) into `main`. Those edits are no longer active claims. Scientific review and data handoffs remain open.
 
@@ -175,7 +175,7 @@ Any contributor may proceed with software-only satellite-stage work in parallel 
 - **Testing Requirements:** Unit tests on speckle filter logic and backscatter ratio calculations.
 - **Blockers:** Confirm radar orbit preference (ascending vs. descending).
 - **Status (2026-11-26):** Public Sentinel-1 RTC metadata discovery returned four items in the selected AOI/date interval. This is catalog availability only; no asset was extracted, multi-date orbit strategy selected, or SAR preprocessing/handoff completed.
-- **Claimed (2026-12-29, Rishav Raj):** The Jurala GRD mosaic passes a longitude/latitude boundary to a projected raster mask. Transform the boundary into the raster CRS before masking, reject an empty intersection before replacing a product, and test both paths with synthetic tiles. Keep AOI pixel counts separate from valid observation counts when reusing cached products. This task leaves orbit choice, filtering and real-data acceptance open.
+- **Masking fix complete on branch (2026-12-29, Rishav Raj).** The Jurala GRD mosaic transforms the study boundary into the raster CRS and rejects an empty footprint before replacing an output. Fresh and cached grid summaries distinguish AOI pixel centers from valid observations. Five regression tests passed. See [verification details](STATUS.md#42-sentinel-1-masking-fix--2026-12-29). Integration, orbit and filtering decisions, and scientific acceptance remain open.
 
 #### `T-P2-DE-005`: Satellite Feature and Time-Series Stack
 - **Objective:** Prepare Sentinel-1 and Sentinel-2 features/time series on the approved grid and temporal convention, preserving modality provenance.
