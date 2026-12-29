@@ -2,7 +2,7 @@
 
 > **Current collaboration policy (2026-12-29, DEC-15):** All three contributors may work anywhere in the repository on independent feature branches. [TEAM_WORKFLOW.md](TEAM_WORKFLOW.md) governs present-day branching and review. Earlier named assignments, sign-off requirements and sequential scheduling in dated records are historical, not permission gates. Technical dependencies, scientific evidence, data rights and institutional requirements remain unchanged.
 
-> **Last Updated:** 2026-11-28
+> **Last Updated:** 2026-12-29
 > **Current Phase:** **P1 foundation and owner-authorized software-only P2 work may proceed in parallel; live-data and scientific production gates remain open**
 > **Phase P0 Status:** **APPROVED BY THE THREE-MEMBER TEAM (per project-owner confirmation, 2026-10-23); GUIDE SIGN-OFF WAIVED BY PROJECT OWNER FOR P0**
 > **Implementation Status:** **Contract schemas, software fixtures, Sentinel processing prototypes, Copernicus STAC discovery/extraction, a local API, and a responsive dashboard foundation are present. The owner-directed Jurala/Kharif 2021 feasibility AOI is configured; no validated scientific estimates are available.**
@@ -392,3 +392,9 @@ See [`docs/WORK_STATUS.md`](WORK_STATUS.md), [`docs/AOI_DECISION.md`](AOI_DECISI
 - Added `src/data/cache.py` for atomic local NPZ storage of variables, masks, and the validated manifest without pickle. The output remains an unpopulated software scaffold until accepted producer inputs and common-grid/time conventions are available.
 - Updated `docs/PROCESSING_CONVENTIONS.md` with official Earth Engine ERA5-Land daily aggregate timestamp and accumulated-band quality caveats. This documents source semantics but does not select the pilot's UTC/local-day convention, band mapping, or ET₀ calculation inputs; Member B review remains required.
 - Python compile checks for the edited/new Member A modules completed, and the final `git diff --check` passed after removing trailing whitespace in the progress-plan update. No live data product or scientific result was generated.
+
+## 38. Cache and dashboard regression fixes — 2026-12-29
+
+- `T-P2-DE-006` checks each cached variable and boolean mask against its source timestamp count and the shared grid on both write and read. Invalid replacements leave the previous archive intact. The checks validate structure only and cannot verify geographic alignment.
+- `T-P2-AP-003` computes chart bounds without passing entire arrays to JavaScript functions. Dense traces limit overlapping tooltip markers while keeping the full line, missing-data breaks and CSV samples.
+- The fixes passed 107 Python tests and 12 subtests, 14 frontend tests including a synthetic 200,001-sample chart with a gap, and the production build. No field data or scientific methods changed.

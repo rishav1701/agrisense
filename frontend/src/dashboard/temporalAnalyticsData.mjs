@@ -150,12 +150,17 @@ export function buildChartModel(series, interval, width = 760, height = 220) {
   }
   const start = parseDate(interval.start, "interval.start");
   const end = parseDate(interval.end, "interval.end");
-  const values = series.samples.flatMap((sample) => sample.value === null ? [] : [sample.value]);
-  if (values.length === 0) {
+  // Avoid building an extra array and exceeding the engine's argument limit.
+  let minimum = Infinity;
+  let maximum = -Infinity;
+  for (const { value } of series.samples) {
+    if (value === null) continue;
+    minimum = Math.min(minimum, value);
+    maximum = Math.max(maximum, value);
+  }
+  if (minimum === Infinity) {
     return { minimum: null, maximum: null, segments: [], missingCount: series.samples.length };
   }
-  let minimum = Math.min(...values);
-  let maximum = Math.max(...values);
   if (minimum === maximum) {
     const pad = Math.max(Math.abs(minimum) * 0.05, 0.05);
     minimum -= pad;
