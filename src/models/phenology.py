@@ -87,15 +87,23 @@ def _local_polynomial(
     slopes = np.full(values.shape, np.nan, dtype=np.float64)
     support = np.zeros(values.shape, dtype=np.int32)
     half_window = window_days / 2.0
+    # The timestamps are sorted. Both inclusive window boundaries advance
+    # monotonically, so finding support needs only a single pass.
+    left = right = 0
     for index, center in enumerate(days):
-        selected = np.abs(days - center) <= half_window
-        count = int(np.count_nonzero(selected))
+        while center - days[left] > half_window:
+            left += 1
+        while right < len(days) and days[right] - center <= half_window:
+            right += 1
+        count = right - left
         support[index] = count
         if count < minimum_observations:
             continue
-        scaled_days = (days[selected] - center) / half_window
+        scaled_days = (days[left:right] - center) / half_window
         design = np.vander(scaled_days, N=polynomial_order + 1, increasing=True)
-        coefficients, _, rank, _ = np.linalg.lstsq(design, values[selected], rcond=None)
+        coefficients, _, rank, _ = np.linalg.lstsq(
+            design, values[left:right], rcond=None
+        )
         if rank != polynomial_order + 1:
             continue
         smoothed[index] = coefficients[0]

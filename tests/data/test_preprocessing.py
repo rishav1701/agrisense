@@ -65,7 +65,10 @@ class SatelliteStackAssemblyTests(unittest.TestCase):
                 variable("ndvi", "s2-test", optical_times, optical_values),
                 variable("vh_db", "s1-test", radar_times, [[[np.inf, -15.0]]]),
             ],
-            [source("s2-test", list(optical_times)), source("s1-test", list(radar_times))],
+            [
+                source("s2-test", list(optical_times)),
+                source("s1-test", list(radar_times)),
+            ],
         )
 
         self.assertEqual(result.manifest.grid_shape, (1, 2))
@@ -78,6 +81,30 @@ class SatelliteStackAssemblyTests(unittest.TestCase):
         self.assertEqual(result.valid_data_fraction["ndvi"], 0.75)
         self.assertEqual(result.valid_data_fraction["vh_db"], 0.5)
         self.assertIn("aoi_geometry", result.manifest.missing_reasons)
+
+    def test_shared_source_keeps_independent_masks_and_checks_each_timeline(
+        self,
+    ) -> None:
+        """Check separate validity and timestamp alignment for two synthetic bands."""
+        times = ("2023-01-02", "2023-01-03")
+        records = [source("optical", list(times))]
+        first = variable("first", "optical", times, [[[1.0]], [[2.0]]])
+        second = variable("second", "optical", times, [[[1e100]], [[3.0]]])
+        first.validity_mask[1] = False
+        stack = self.assemble([first, second], records)
+        np.testing.assert_array_equal(
+            stack.validity_masks["first"].ravel(), [True, False]
+        )
+        np.testing.assert_array_equal(
+            stack.validity_masks["second"].ravel(), [False, True]
+        )
+        self.assertTrue(second.validity_mask.all())
+        self.assertEqual(first.values[1, 0, 0], 2.0)
+        with self.assertRaisesRegex(ValueError, "referenced source metadata"):
+            self.assemble(
+                [first, variable("second", "optical", times[::-1], second.values)],
+                records,
+            )
 
     def test_rejects_grid_shape_and_time_metadata_mismatch(self):
         times = ("2023-01-02T00:00:00Z",)

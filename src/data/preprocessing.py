@@ -122,13 +122,14 @@ def assemble_satellite_stack(
     for item in variables:
         if item.source_id not in source_map:
             raise ValueError(f"unknown source_id: {item.source_id}")
-        referenced_sources.add(item.source_id)
         if item.metadata.source_reference != item.source_id:
             raise ValueError("variable source_reference must match its source_id")
         values = np.asarray(item.values)
         mask = item.validity_mask
         if values.ndim != 3 or any(size == 0 for size in values.shape):
-            raise ValueError("each variable must have non-empty (time, row, column) data")
+            raise ValueError(
+                "each variable must have non-empty (time, row, column) data"
+            )
         if not np.issubdtype(values.dtype, np.number) or np.iscomplexobj(values):
             raise ValueError("variable values must be real numeric arrays")
         if not isinstance(mask, np.ndarray) or mask.dtype != np.bool_:
@@ -143,15 +144,27 @@ def assemble_satellite_stack(
             raise ValueError("timestamps count must match the variable time axis")
         if tuple(item.timestamps) != tuple(source_map[item.source_id].timestamps):
             raise ValueError("timestamps must match the referenced source metadata")
-        parsed_times = [_utc_key(timestamp) for timestamp in item.timestamps]
-        if parsed_times != sorted(parsed_times) or len(set(parsed_times)) != len(parsed_times):
-            raise ValueError("timestamps must be unique and sorted chronologically")
-        if any(timestamp < start or timestamp >= end for timestamp in parsed_times):
-            raise ValueError("timestamps must fall within the requested interval")
+        # Variables sharing a source must match its timestamps above. Validate
+        # that common timeline only once, without sorting or building a set.
+        if item.source_id not in referenced_sources:
+            previous = None
+            for timestamp in item.timestamps:
+                current = _utc_key(timestamp)
+                if previous is not None and current <= previous:
+                    raise ValueError(
+                        "timestamps must be unique and sorted chronologically"
+                    )
+                if not start <= current < end:
+                    raise ValueError(
+                        "timestamps must fall within the requested interval"
+                    )
+                previous = current
+            referenced_sources.add(item.source_id)
 
         with np.errstate(over="ignore", invalid="ignore"):
             copied = values.astype(np.float32, copy=True)
-        effective_mask = mask.copy() & np.isfinite(copied)
+        effective_mask = np.isfinite(copied)
+        effective_mask &= mask
         copied[~effective_mask] = np.nan
         output_values[item.metadata.name] = copied
         output_masks[item.metadata.name] = effective_mask
