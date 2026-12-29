@@ -11,7 +11,7 @@ Rishav Raj, Peter Livins and Ashwanth C may pick any available task. Claim a tem
 
 ### Rishav Raj’s current work — 2026-12-29
 
-**Claimed — `T-P5-SC-007`, spatial holdout metrics software.** Rishav Raj is implementing and testing the planned classification calculations on `feat/T-P5-SC-007-spatial-holdout-metrics`. Coordinate edits to `src/evaluation/`, `tests/evaluation/test_metrics.py` and `docs/VALIDATION_REPORT.md` with Rishav. No scientific scores are being generated for the pilot.
+**Ready for review — `T-P5-SC-007`, spatial holdout metrics software.** Rishav Raj pushed [42891d1](https://github.com/rishav1701/agrisense/commit/42891d1620676b34116393e962d3b6763f5c7043) to `feat/T-P5-SC-007-spatial-holdout-metrics`. Coordinate edits to `src/evaluation/`, `tests/evaluation/test_metrics.py` and `docs/VALIDATION_REPORT.md` with Rishav until integration. No pilot scores were generated.
 
 **Integrated — `T-P3-IN-001`, offline observation handoff.** [Merge e14a5b6](https://github.com/rishav1701/agrisense/commit/e14a5b64319cec3e10be4f791f9d7a63eab09828) brought the preparation command, integration tests and reproduction notes into `integration/pilot`. The offline handoff is no longer an active claim.
 
@@ -390,7 +390,7 @@ Any contributor may proceed with software-only satellite-stage work in parallel 
 ### Phase P5: Scientific Validation & Evaluation
 
 #### `T-P5-SC-007`: Classification Metrics, Confusion Matrix & Spatial Hold-Out Evaluation
-- **Claimed (2026-12-29, Rishav Raj).** Implement the metric calculations and checks for independent sources, spatial separation and class support. Test with synthetic examples only. Evaluation of the actual pilot remains blocked by the lack of independent labels and an accepted model handoff.
+- **Metrics software ready for review (2026-12-29, Rishav Raj).** The evaluator checks source and spatial group overlap, sample uniqueness and class support for one spatial fold. The calculations passed synthetic checks against hand calculations and scikit-learn. See [status section 48](STATUS.md). Real evaluation remains blocked by the lack of independent labels and an accepted model handoff.
 - **Objective:** Compute agreed classification metrics using spatially segregated held-out ground-truth folds; where data support it, separately evaluate held-out seasons and transfer to an unseen region.
 
 - **Relevant files (shared):** `src/evaluation/metrics.py`, `docs/VALIDATION_REPORT.md`
