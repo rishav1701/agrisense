@@ -11,7 +11,7 @@ Rishav Raj, Peter Livins and Ashwanth C may pick any available task. Claim a tem
 
 ### Rishav Raj’s current work — 2026-12-29
 
-**Claimed — `T-P3-IN-001`, offline observation handoff.** Rishav Raj is connecting the seasonal inventory, satellite windows and weather cache on `feat/T-P3-IN-001-jurala-handoff`. Coordinate edits to `scripts/prepare_jurala_handoff.py`, `tests/integration/test_jurala_handoff.py` and the reproduction notes with Rishav.
+**Ready for review — `T-P3-IN-001`, offline observation handoff.** Rishav Raj pushed [a2669f8](https://github.com/rishav1701/agrisense/commit/a2669f88202e958748f09a1458cac6801afeec48) to `feat/T-P3-IN-001-jurala-handoff`. Coordinate edits to `scripts/prepare_jurala_handoff.py`, `tests/integration/test_jurala_handoff.py` and the reproduction notes with Rishav until integration.
 
 **Integrated — `T-P2-DE-006`, weather cache on the downloaded grid.** [Merge 33464a6](https://github.com/rishav1701/agrisense/commit/33464a62daf4b34b885b420a432353367b03fb8e) brought the weather cache, tests and reproduction notes into `integration/pilot`. The cache work is no longer an active claim.
 
@@ -340,7 +340,7 @@ Any contributor may proceed with software-only satellite-stage work in parallel 
 ### Phase P3: System Integration & Verification
 
 #### `T-P3-IN-001`: End-to-End Pipeline Wiring & Contract Validation
-- **Claimed (2026-12-29, Rishav Raj).** Prepare and cross-check the provisional `CON-03` inputs with one offline command. Preserve separate grids and timelines. The scope stops before scientific alignment, inference and dashboard integration.
+- **Offline observation handoff ready for review (2026-12-29, Rishav Raj).** One command cross-checks the provisional `CON-03` inputs and optionally saves them on separate grids with independent timelines. See [status section 47](STATUS.md) for verification. Scientific alignment, inference and dashboard integration remain open.
 - **Objective:** Connect the data pipeline, scientific models and applicable spatial outputs on the integration branch.
 
 - **Relevant files (shared):** `src/pipeline.py`, `tests/integration/test_end_to_end.py`
