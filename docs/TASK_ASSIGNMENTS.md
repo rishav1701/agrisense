@@ -11,7 +11,7 @@ Rishav Raj, Peter Livins and Ashwanth C may pick any available task. Claim a tem
 
 ### Rishav Raj’s current work — 2026-12-29
 
-**Claimed — `T-P4-DE-006`, seasonal cache integrity checks.** Rishav Raj is checking the provisional Jurala inventory across all dates on `feat/T-P4-DE-006-seasonal-cache-integrity`. Coordinate overlapping edits to `scripts/build_jurala_seasonal_manifest.py` and `tests/data/test_build_jurala_seasonal_manifest.py` with Rishav. This work uses existing local products only.
+**Ready for review — `T-P4-DE-006`, seasonal cache integrity checks.** Rishav Raj completed the offline checks in [`84a92a7`](https://github.com/rishav1701/agrisense/commit/84a92a725a61d78b9a81d685db74b633035379b0) on `feat/T-P4-DE-006-seasonal-cache-integrity`. Coordinate overlapping edits to `scripts/build_jurala_seasonal_manifest.py` and `tests/data/test_build_jurala_seasonal_manifest.py` with Rishav until integration.
 
 **Integrated — `T-P2-DE-002`, Sentinel-2 daily mosaics.** [Merge 46b8ee0](https://github.com/rishav1701/agrisense/commit/46b8ee03c8812492e2cadffd420efaf3cd262c81) brought the offline builder, tests and reproduction notes into `integration/pilot`. The mosaic work is no longer an active claim.
 
@@ -348,7 +348,7 @@ Any contributor may proceed with software-only satellite-stage work in parallel 
 ### Phase P4: Real-Data Campaign Execution
 
 #### `T-P4-DE-006`: Seasonal Observation Acquisition for Study Area
-- **Claimed (2026-12-29, Rishav Raj).** Verify every cached product against its acquisition dates, grid and band metadata. Check missing observations and daily weather gaps without inferring satellite revisit dates. No acquisition, grid approval or P3 acceptance is included.
+- **Cache integrity software complete on branch (2026-12-29, Rishav Raj).** All 84 local products passed the structural checks. The inventory reports zero-coverage acquisitions separately from missing daily weather records. See [the verification record](STATUS.md#44-seasonal-cache-integrity-checks--2026-12-29). The seasonal handoff still requires P3 integration and independent review of data suitability.
 - **Objective:** Ingest and cache seasonal Sentinel-1, Sentinel-2, and ERA5-Land records for the accepted pilot command area, and any additional AOIs explicitly selected for an evidence-backed evaluation; identify coverage gaps by AOI/source.
 
 - **Relevant files (shared):** `data/cache/` (Gitignored), `scripts/download_season.py`
