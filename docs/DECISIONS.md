@@ -1,6 +1,6 @@
 # AgriSense Architectural Decision Records (ADRs)
 
-> **Governance Notice:** This log distinguishes project-owner direction from team technical confirmation. The project owner has stated that guide sign-off is unavailable; no guide approval is claimed or used as a blocker. Shared contract changes still require all three human team members' approval. Scientific claims and validation require evidence regardless of decision status.
+> **Governance notice:** DEC-15 governs current collaboration. Earlier records distinguish owner-reported approvals from evidence; they are historical, not present-day permission gates. No guide approval or scientific validation is presumed.
 
 ---
 
@@ -22,8 +22,20 @@
 | **`DEC-12`** | Initial Crop Catalogue and Model Class Scope | **Owner direction and all-member approval to proceed reported 2026-10-31; model classes depend on verified labels** | 2026-10-23 | Project Owner; team review |
 | **`DEC-13`** | Canal Aggregation Scope | **Deferred from first build under delegated member approval; scope remains unchanged** | 2026-10-29 | Project Owner under delegated member approval |
 | **`DEC-14`** | Evidence-Led First Pilot: TGRAC Agriculture2 and I&CAD Command Boundaries | **Owner-directed pilot selected: Priyadarshini Jurala command, Kharif 2021, crop-mapping feasibility only; irrigation advice deferred** | 2026-10-31 | Project Owner direction; boundaries/data use limited to the documented academic terms |
+| **`DEC-15`** | Shared contribution and parallel feature branches | **Owner-directed current collaboration policy** | 2026-12-29 | Project owner; all contributors may work across modules |
 
-## Approval Record — 2026-10-29
+## DEC-15: Shared contribution and parallel feature branches (2026-12-29)
+
+**Status:** Owner-directed workflow revision. The previous role/ownership and unanimous review rules are superseded for current work; no assertion of individual teammate signatures.
+
+- Any contributor can take any task, edit any project module on their own branch and work in parallel. Track temporary task claims through branches/issues/PRs.
+- Use `integration/pilot` for compatible, tested feature merges; promote a stable milestone to `main` via PR after end-to-end checks and one independent human peer review. Routine PRs to integration need relevant tests and a recorded checklist, not mandatory peer approval.
+- Shared API/schema changes, scientific method/threshold changes and destructive changes need compatibility/evidence and one independent human peer review before integration. No fixed reviewer, unanimity or pre-implementation approval. GitHub access/protection is respected.
+- Real-data access, rights, provenance, suitable references, scientific validation, technical dependencies and institutional submission gates are unchanged. DEC-13/14 pilot scope is unchanged. Earlier role plans remain historical for attribution; no existing contribution is removed or implicitly approved.
+
+Canonical process: [TEAM_WORKFLOW.md](TEAM_WORKFLOW.md). This decision does not revise any scientific method or contract schema.
+
+## Approval Record — 2026-10-29 (historical)
 
 The user instructed that their message be treated as universal approval from every member for approval steps needed to continue this work. This grants delegated authorization for implementation and technical choices within the request. It is recorded as user-reported authorization; it is not an individual member's post-implementation verification and does not establish third-party data rights, provider credentials, source provenance, or scientific validity. Those evidence requirements remain open.
 
@@ -46,7 +58,7 @@ On 2026-10-31, the project owner explicitly approved proceeding with all remaini
 ### `DEC-10`: India-First Multi-Region Scope and Regional Configuration
 
 - **Topic:** Project geographic scope and separation of shared pipeline behavior from region-specific inputs.
-- **Status:** **APPROVED BY PROJECT OWNER — 2026-10-23; all-member approval to proceed with implementation is reported 2026-10-31. Any shared-contract amendment still requires a scoped unanimous approval record.**
+- **Status:** **APPROVED BY PROJECT OWNER — 2026-10-23; all-member approval to proceed with implementation is reported 2026-10-31. Shared-contract amendments now follow DEC-15 before integration.**
 - **Decision:** Design AgriSense for an India-first multi-region direction. Punjab and Tamil Nadu were the initial candidate states recorded in `DEC-11`; the candidate review was broadened by `DEC-14`, which selects Jurala/Kharif 2021 for a bounded feasibility pilot. Use region/season-specific configuration and provenance; do not embed state-specific assumptions in shared modules or claim transferability without independent evaluation.
 - **Constraints:** This approval does not select an AOI, crop classes, season, dataset, algorithm parameters, or technology stack. Any amendment to shared contracts still requires all three team members' approval.
 - **Required next decisions:** Regional profile fields/representation; pilot AOI; crop/season scope; evaluation extent.

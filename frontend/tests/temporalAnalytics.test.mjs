@@ -100,6 +100,31 @@ test("chart model leaves a visible break at missing samples", () => {
   assert.ok(chart.segments.flat().every((point) => Number.isFinite(point.x) && Number.isFinite(point.y)));
 });
 
+test("large synthetic series retain extrema and gaps without spreading arguments", () => {
+  const start = Date.parse("2023-01-01T00:00:00Z");
+  const samples = Array.from({ length: 200_001 }, (_, i) => ({
+    timestamp: new Date(start + i * 1000).toISOString(),
+    value: i - 100_000,
+  }));
+  samples[100_000] = { ...samples[100_000], value: null, missingReason: "Synthetic gap" };
+  const chart = buildChartModel({ ...softwareFixture.series[0], samples }, softwareFixture.interval);
+  assert.equal(chart.minimum, -100_000);
+  assert.equal(chart.maximum, 100_000);
+  assert.equal(chart.missingCount, 1);
+  assert.deepEqual(chart.segments.map((segment) => segment.length), [100_000, 100_000]);
+  assert.equal(chart.segments[0].at(-1).value, -1);
+  assert.equal(chart.segments[1][0].value, 1);
+});
+
+test("missing-only and constant series have safe chart bounds", () => {
+  const series = softwareFixture.series[0];
+  const empty = buildChartModel({ ...series, samples: [series.samples[1]] }, softwareFixture.interval);
+  assert.deepEqual(empty, { minimum: null, maximum: null, missingCount: 1, segments: [] });
+  const flat = buildChartModel({ ...series, samples: [series.samples[0]] }, softwareFixture.interval);
+  assert.ok(flat.minimum < 0.2 && flat.maximum > 0.2);
+  assert.ok(Number.isFinite(flat.segments[0][0].y));
+});
+
 test("CSV retains units, quality, provenance, explicit missing reasons, and stage method", () => {
   const csv = serializeTemporalCsv(softwareFixture);
   assert.match(csv, /^"record_type","interval_start","interval_end"/);

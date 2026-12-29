@@ -1,5 +1,7 @@
 # AgriSense Project Status & Progress Checkpoint
 
+> **Current collaboration policy (2026-12-29, DEC-15):** All three contributors may work anywhere in the repository on independent feature branches. [TEAM_WORKFLOW.md](TEAM_WORKFLOW.md) governs present-day branching and review. Earlier named assignments, sign-off requirements and sequential scheduling in dated records are historical, not permission gates. Technical dependencies, scientific evidence, data rights and institutional requirements remain unchanged.
+
 > **Last Updated:** 2026-12-29
 > **Current Phase:** **P1 foundation remains formally open; P2 exploratory real-data work and a provisional P4 acquisition are in progress, with review and scientific-validation gates open**
 > **Phase P0 Status:** **APPROVED BY THE THREE-MEMBER TEAM (per project-owner confirmation, 2026-10-23); GUIDE SIGN-OFF WAIVED BY PROJECT OWNER FOR P0**
@@ -393,14 +395,15 @@ See [`docs/WORK_STATUS.md`](WORK_STATUS.md), [`docs/AOI_DECISION.md`](AOI_DECISI
 - Updated `docs/PROCESSING_CONVENTIONS.md` with official Earth Engine ERA5-Land daily aggregate timestamp and accumulated-band quality caveats. This documents source semantics but does not select the pilot's UTC/local-day convention, band mapping, or ET₀ calculation inputs; Member B review remains required.
 - Python compile checks for the edited/new Member A modules completed, and the final `git diff --check` passed after removing trailing whitespace in the progress-plan update. No live data product or scientific result was generated.
 
-## 38. Raster and time-series software review — 2026-12-29
+## 38. Cache and dashboard regression fixes — 2026-12-29
+
+- `T-P2-DE-006` checks each cached variable and boolean mask against its source timestamp count and the shared grid on both write and read. Invalid replacements leave the previous archive intact. The checks validate structure only and cannot verify geographic alignment.
+- `T-P2-AP-003` computes chart bounds without passing entire arrays to JavaScript functions. Dense traces limit overlapping tooltip markers while keeping the full line, missing-data breaks and CSV samples.
+- The fixes passed 107 Python tests and 12 subtests, 14 frontend tests including a synthetic 200,001-sample chart with a gap, and the production build. No field data or scientific methods changed.
+
+## 39. Raster and time-series software review — 2026-12-29
 
 - `T-P2-SC-002` now predicts in windows of at most 65,536 pixels. A synthetic software test on a 1,024 × 1,024 × 13 float32 array with a two-class stub measured 135.1 MiB before and 18.5 MiB after in peak allocations traced by Python during prediction. The measurement excludes the input array and does not measure process memory or scientific performance. Seeded synthetic Random Forest checks matched the previous IDs, probabilities, entropy and masks exactly.
 - The exploratory loader uses the acquisition manifests, validates dates, grids, band order and nodata, and requires explicit label review attestation. A read-only comparison against `d299586` on the provisional Jurala cache preserved all 156 included rows, 13 feature columns and their values. No new fit, data acquisition or validation was performed on the pilot.
 - `T-P2-DE-005` checks each shared source timeline once and keeps independent masks. `T-P2-SC-003` uses moving window boundaries on sorted dates with unchanged regression inputs and thresholds.
 - Python passed 117 tests and 12 subtests. The dashboard passed 12 tests and the production build. Scientific review and the existing handoff gates remain open.
-
-### Review findings for the owning members
-
-- `T-P2-DE-006` (Member A). A synthetic cache round trip accepted an array and mask of shape (2, 2, 2) with a one-date, 1 × 1 manifest. Check both write and read dimensions against the declared grid and referenced source timestamps before accepting a stack.
-- `T-P2-AP-003` (Member C). A synthetic 200,000-sample series raised a JavaScript `RangeError` in `buildChartModel` when it passed all values as function arguments to `Math.min`. Compute both bounds in a single loop and cover large series in a regression test.

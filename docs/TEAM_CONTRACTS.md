@@ -1,14 +1,10 @@
 # Proposed Team Module Interfaces
 
-> **Proposal only; no team approval or implementation is implied.** This file does not change `docs/API_CONTRACTS.md`; changes to shared contracts still require the unanimous approval recorded in project instructions.
+> **Proposal only; no team approval or implementation is implied.** This file does not change `docs/API_CONTRACTS.md`; changes to shared contracts follow DEC-15 compatibility tests and one independent human peer review before integration.
 
-## Proposed ownership
+## Shared contribution model
 
-- **Rishav:** Sentinel-1/2 processing, crop classification, growth-stage features, model validation and uncertainty.
-- **Peter:** ERA5-Land/weather, geospatial assembly, water balance and irrigation-advisory calculations.
-- **Ashwaanth:** Browser dashboard, visualisation and application integration. The repository's task assignment spells the name “Ashwanth C”; confirm the preferred spelling with the team.
-
-Follow the authoritative ownership matrix in `docs/TASK_ASSIGNMENTS.md`. The bullets above are a collaboration proposal, not a reallocation of owned files.
+Any member can contribute to any module on a feature branch. Interface producers and consumers coordinate changes in a PR. See [TEAM_WORKFLOW.md](TEAM_WORKFLOW.md).
 
 ## Proposed exchange envelope
 
@@ -36,9 +32,9 @@ This is a proposed interface sketch, not a deployed endpoint, approved schema or
 
 | Module | Proposed input | Proposed output | Interface boundary |
 |---|---|---|---|
-| Satellite features / crop model (Rishav) | Verified label set, approved AOI, S1/S2 observation references, configuration | Crop-class estimate, model/version identifier, class probabilities or confidence summary, valid-data flags, temporal feature provenance | Python module output package; no endpoint assumed |
-| Weather / water balance (Peter) | ERA5-Land inputs, verified soil/crop parameters, AOI geometry, date convention | Water-balance/advisory estimate with units, forcing provenance, assumptions, quality flags and uncertainty | Python service/module package; no endpoint assumed |
-| App / integration (Ashwanth) | Versioned outputs from above and approved contracts | Map/chart views that expose period, units, missing data, provenance and advisory nature | DEC-01 approval to proceed is reported complete; producer handoffs and exact technical interfaces remain open |
+| Satellite features / crop model | Verified label set, approved AOI, S1/S2 observation references, configuration | Crop-class estimate, model/version identifier, class probabilities or confidence summary, valid-data flags, temporal feature provenance | Python module output package; no endpoint assumed |
+| Weather / water balance | ERA5-Land inputs, verified soil/crop parameters, AOI geometry, date convention | Water-balance/advisory estimate with units, forcing provenance, assumptions, quality flags and uncertainty | Python service/module package; no endpoint assumed |
+| App / integration | Versioned outputs from above and approved contracts | Map/chart views that expose period, units, missing data, provenance and advisory nature | DEC-01 approval to proceed is reported complete; producer handoffs and exact technical interfaces remain open |
 
 ## Required semantics
 
@@ -48,7 +44,7 @@ This is a proposed interface sketch, not a deployed endpoint, approved schema or
 - Model outputs are estimates, include model/configuration identifiers and uncertainty, and are not ground truth.
 - Water depth-to-volume conversions require verified area, explicit unit conversions and consistent interval aggregation.
 - Configuration is passed explicitly and recorded in provenance; secrets and account tokens are not part of the schema.
-- Any API path, request/response schema, status behavior or shared contract change requires Ashwanth's coordination and the existing approval process.
+- Any API path, request/response schema, status behavior or shared contract change requires a documented interface change, affected-consumer tests and one independent human peer review before integration.
 
 ## Open technical design items
 

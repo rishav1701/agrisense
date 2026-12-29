@@ -1,5 +1,7 @@
 # Candidate-Region Weather, Boundary, Soil, Crop-Calendar, and Irrigation Sources
 
+> **Current collaboration policy (2026-12-29, DEC-15):** All three contributors may work anywhere in the repository on independent feature branches. [TEAM_WORKFLOW.md](../TEAM_WORKFLOW.md) governs present-day branching and review. Earlier named assignments, sign-off requirements and sequential scheduling in dated records are historical, not permission gates. Technical dependencies, scientific evidence, data rights and institutional requirements remain unchanged.
+
 > **Task:** `T-P1-DE-002` — Member A source inventory.  
 > **Updated:** 2026-10-28.
 > **Scope:** desk review of public documentation for the evidence-review candidates: Telangana (current lead candidate under `DEC-14`), plus the original Punjab and Tamil Nadu candidates from `DEC-11`. This is a source inventory, not an AOI selection, data-use approval, or scientific validation.
