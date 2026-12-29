@@ -11,7 +11,7 @@ Rishav Raj, Peter Livins and Ashwanth C may pick any available task. Claim a tem
 
 ### Rishav Raj’s current work — 2026-12-29
 
-**Claimed — `T-P2-DE-005`, windowed satellite stack assembly.** Rishav Raj is connecting the provisional Jurala Sentinel-1 and Sentinel-2 products to the existing stack assembler on `feat/T-P2-DE-005-windowed-satellite-stack`. Coordinate overlapping edits to `scripts/build_jurala_satellite_stack.py`, `tests/data/test_jurala_satellite_stack.py` and the reproduction notes with Rishav.
+**Ready for review — `T-P2-DE-005`, windowed satellite stack assembly.** Rishav Raj pushed [24414cc](https://github.com/rishav1701/agrisense/commit/24414ccdc2016a3fdb3241953e3313e599cd2357) to `feat/T-P2-DE-005-windowed-satellite-stack`. Coordinate overlapping edits to `scripts/build_jurala_satellite_stack.py`, `tests/data/test_jurala_satellite_stack.py` and the reproduction notes with Rishav until integration.
 
 **Integrated — `T-P4-DE-006`, seasonal cache integrity checks.** [Merge 65c7c77](https://github.com/rishav1701/agrisense/commit/65c7c7761c0bee234bf3fba8909c1c91332335ae) brought the offline checks and regression tests into `integration/pilot`. The cache check is no longer an active claim.
 
@@ -185,7 +185,7 @@ Any contributor may proceed with software-only satellite-stage work in parallel 
 - **Masking fix integrated into `integration/pilot` (2026-12-29, Rishav Raj).** The Jurala GRD mosaic transforms the study boundary into the raster CRS and rejects an empty footprint before replacing an output. Fresh and cached grid summaries distinguish AOI pixel centers from valid observations. Five regression tests passed. See [verification details](STATUS.md#42-sentinel-1-masking-fix--2026-12-29). Orbit and filtering decisions and scientific acceptance remain open.
 
 #### `T-P2-DE-005`: Satellite Feature and Time-Series Stack
-- **Claimed (2026-12-29, Rishav Raj).** Assemble bounded spatial windows from cached daily satellite rasters. Retain separate sensor dates and masks, georeference each window and verify cache round trips. Weather alignment, model fitting and scientific acceptance remain separate.
+- **Windowed assembly ready for review (2026-12-29, Rishav Raj).** The implementation preserves each sensor's dates and masks on georeferenced windows. All 59 per-variable daily counts matched the provisional inventory. See [status section 45](STATUS.md) for cache checks and limitations. Grid and temporal convention acceptance remain open. Weather alignment and model fitting are separate work.
 - **Objective:** Prepare Sentinel-1 and Sentinel-2 features/time series on the approved grid and temporal convention, preserving modality provenance.
 
 - **Relevant files (shared):** `src/data/preprocessing.py` and satellite preprocessing tests
