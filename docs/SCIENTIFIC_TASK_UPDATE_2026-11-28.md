@@ -23,6 +23,12 @@ This checkpoint records the work advanced for `T-P2-SC-002` through `T-P5-SC-008
 - The machine-readable product inventory, grid transforms, time axes, masks, coverage fractions, source references, and limitations are in the ignored local file `data/cache/satellite-handoff/CON03_jurala_kharif2021_provisional_manifest.json`. Rebuild it with `python -m scripts.build_jurala_seasonal_manifest`.
 - Reproducible local acquisitions: `scripts/acquire_jurala_s1_stack.py`, `scripts/acquire_jurala_s2_stack.py`, `scripts/acquire_jurala_era5land.py`, and `scripts/acquire_tgrac_jurala_labels.py`. As of 2026-12-29, reproduce the exploratory fit with `python -m scripts.explore_jurala_crop_rf --labels-verified` only after the caches and acquisition manifests exist and a project reviewer has confirmed the current label source and use terms. The flag records caller attestation. It cannot establish label accuracy.
 
+### Rebuilding Sentinel-2 daily products offline (2026-12-29)
+
+After `python -m scripts.acquire_jurala_s2_stack` has written the acquisition manifest and all four tiles per date, run `python -m scripts.build_jurala_s2_products` from the repository root before building the seasonal manifest or sampling classifier features. This step uses Rasterio from `requirements-science.txt` and makes no provider requests. It writes one GeoTIFF per declared acquisition date under `data/cache/satellite-handoff/sentinel2/products/`. To verify a cache without replacing existing files, use `--output-dir data/cache/sentinel2-rebuild` with a fresh directory.
+
+The builder checks tile placement against the declared provisional EPSG:32643 grid at 20 m without resampling. It projects the configured boundary to that grid and includes pixels by center. Bands 1 and 2 are NDVI and EVI. Band 3 is 1 where both values are finite and the source flag is 1, or 0 for invalid observations inside the boundary. Both indices use -9999 for invalid observations. All three bands use -9999 outside the boundary. A date with zero valid pixels remains in the series. The output tags identify the UTC acquisition date, collection, acquisition manifest digest and boundary geometry digest. This step does not validate cloud screening or approve the grid.
+
 ## Remaining evidence and coordination needed
 
 1. Member A review of the EPSG:32643/20 m satellite grid, S1 orbit/filter and ratio convention, ERA5 daily temporal convention and variable units, and the suitability of the SCL mask. No shared contract or scientific method is treated as approved by this checkpoint.
