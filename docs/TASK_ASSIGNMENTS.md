@@ -11,7 +11,9 @@ Rishav Raj, Peter Livins and Ashwanth C may pick any available task. Claim a tem
 
 ### Rishav Raj’s current work — 2026-12-29
 
-**Ready for review — `T-P3-IN-001`, offline observation handoff.** Rishav Raj pushed [a2669f8](https://github.com/rishav1701/agrisense/commit/a2669f88202e958748f09a1458cac6801afeec48) to `feat/T-P3-IN-001-jurala-handoff`. Coordinate edits to `scripts/prepare_jurala_handoff.py`, `tests/integration/test_jurala_handoff.py` and the reproduction notes with Rishav until integration.
+**Claimed — `T-P5-SC-007`, spatial holdout metrics software.** Rishav Raj is implementing and testing the planned classification calculations on `feat/T-P5-SC-007-spatial-holdout-metrics`. Coordinate edits to `src/evaluation/`, `tests/evaluation/test_metrics.py` and `docs/VALIDATION_REPORT.md` with Rishav. No scientific scores are being generated for the pilot.
+
+**Integrated — `T-P3-IN-001`, offline observation handoff.** [Merge e14a5b6](https://github.com/rishav1701/agrisense/commit/e14a5b64319cec3e10be4f791f9d7a63eab09828) brought the preparation command, integration tests and reproduction notes into `integration/pilot`. The offline handoff is no longer an active claim.
 
 **Integrated — `T-P2-DE-006`, weather cache on the downloaded grid.** [Merge 33464a6](https://github.com/rishav1701/agrisense/commit/33464a62daf4b34b885b420a432353367b03fb8e) brought the weather cache, tests and reproduction notes into `integration/pilot`. The cache work is no longer an active claim.
 
@@ -340,7 +342,7 @@ Any contributor may proceed with software-only satellite-stage work in parallel 
 ### Phase P3: System Integration & Verification
 
 #### `T-P3-IN-001`: End-to-End Pipeline Wiring & Contract Validation
-- **Offline observation handoff ready for review (2026-12-29, Rishav Raj).** One command cross-checks the provisional `CON-03` inputs and optionally saves them on separate grids with independent timelines. See [status section 47](STATUS.md) for verification. Scientific alignment, inference and dashboard integration remain open.
+- **Offline observation handoff integrated (2026-12-29, Rishav Raj).** One command cross-checks the provisional `CON-03` inputs and optionally saves them on separate grids with independent timelines. See [status section 47](STATUS.md) for verification. Scientific alignment, inference and dashboard integration remain open.
 - **Objective:** Connect the data pipeline, scientific models and applicable spatial outputs on the integration branch.
 
 - **Relevant files (shared):** `src/pipeline.py`, `tests/integration/test_end_to_end.py`
@@ -388,6 +390,7 @@ Any contributor may proceed with software-only satellite-stage work in parallel 
 ### Phase P5: Scientific Validation & Evaluation
 
 #### `T-P5-SC-007`: Classification Metrics, Confusion Matrix & Spatial Hold-Out Evaluation
+- **Claimed (2026-12-29, Rishav Raj).** Implement the metric calculations and checks for independent sources, spatial separation and class support. Test with synthetic examples only. Evaluation of the actual pilot remains blocked by the lack of independent labels and an accepted model handoff.
 - **Objective:** Compute agreed classification metrics using spatially segregated held-out ground-truth folds; where data support it, separately evaluate held-out seasons and transfer to an unseen region.
 
 - **Relevant files (shared):** `src/evaluation/metrics.py`, `docs/VALIDATION_REPORT.md`
