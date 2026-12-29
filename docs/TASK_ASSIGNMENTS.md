@@ -11,7 +11,7 @@ Rishav Raj, Peter Livins and Ashwanth C may pick any available task. Claim a tem
 
 ### Rishav Raj’s current work — 2026-12-29
 
-**Claimed — `T-P2-SC-002`, georeferenced classifier export.** Rishav Raj is connecting the existing prediction arrays to `CON-04` on `feat/T-P2-SC-002-classification-geotiff`. Coordinate changes to `src/models/classification_export.py`, `tests/models/test_classification_export.py` and the reproduction notes with Rishav. Verification is synthetic only.
+**Ready for review — `T-P2-SC-002`, georeferenced classifier export.** Rishav Raj pushed [bd22e40](https://github.com/rishav1701/agrisense/commit/bd22e4087f2ed565081112cd468eaac9fc478f89) to `feat/T-P2-SC-002-classification-geotiff`. Coordinate edits to `src/models/classification_export.py`, `tests/models/test_classification_export.py` and the reproduction notes with Rishav until integration. No pilot predictions were generated.
 
 **Integrated — `T-P2-AP-003`, satellite pixel export.** [Merge b1bfa02](https://github.com/rishav1701/agrisense/commit/b1bfa0257587fbf14116f63cbff4c4650b1f6f62) brought the exporter, tests and user guide into `integration/pilot`. This export is no longer an active claim.
 
@@ -239,7 +239,7 @@ Any contributor may proceed with software-only satellite-stage work in parallel 
 #### Workstream 3: Scientific Modelling
 
 #### `T-P2-SC-002`: Random Forest Multi-Temporal Crop Classifier
-- **Claimed (2026-12-29, Rishav Raj).** Export class estimates and model-relative uncertainty with the input grid, label and split provenance, and a `CON-04` manifest. Verify mask and metadata preservation on synthetic data. No changes to the classifier method or shared contracts.
+- **GeoTIFF export ready for review (2026-12-29, Rishav Raj).** The adapter writes class estimates and model-relative uncertainty on the declared input grid with `CON-03` and `CON-04` manifests. See [status section 50](STATUS.md) for synthetic checks. Production fitting, real inference and scientific validation remain open.
 - **Objective:** Implement the approved Random Forest configuration using sourced labels and seasonal features to generate crop maps on the declared analysis grid and uncertainty outputs.
 
 - **Relevant files (shared):** `src/models/classifier.py`, `tests/models/test_classifier.py`

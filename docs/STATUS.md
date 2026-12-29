@@ -479,3 +479,10 @@ See [`docs/WORK_STATUS.md`](WORK_STATUS.md), [`docs/AOI_DECISION.md`](AOI_DECISI
 - All 208 Python tests on this branch and 15 subtests passed, including 18 new synthetic checks. Pytest reported 255 Rasterio pending-deprecation warnings. Ruff, Black, isort, 14 frontend tests and the production build passed. The 27 spatial evaluation tests remain on the separate metrics branch.
 - The view shows one provisional cell. Midnight UTC marks a mosaic date only. No field aggregation, interpolation, crop inference, stage estimation or live API integration was performed.
 - **Integration update.** [Merge b1bfa02](https://github.com/rishav1701/agrisense/commit/b1bfa0257587fbf14116f63cbff4c4650b1f6f62) brought the local satellite exporter to `integration/pilot`. The merged tree passed the same test suites, checks and production build.
+
+## 50. Georeferenced classifier export — 2026-12-29
+
+- Rishav Raj's [implementation bd22e40](https://github.com/rishav1701/agrisense/commit/bd22e4087f2ed565081112cd468eaac9fc478f89) for `T-P2-SC-002` is ready for review on `feat/T-P2-SC-002-classification-geotiff`. It uses the existing classifier and writes an estimated class GeoTIFF, a separate maximum probability and entropy GeoTIFF, the input observation manifest and a `CON-04` result with null evaluation metrics. The shared schemas and classifier method are unchanged.
+- Synthetic round trips checked CRS, affine transform, nodata masks, valid class zero, uncertainty values, training provenance and split metadata. Reloading a saved scikit-learn Random Forest reproduced all three bands and masks. Failure tests checked invalid inputs, no-overwrite behavior and cleanup after an interrupted export.
+- All 221 Python tests on this branch and 15 subtests passed, including 13 new software checks. Pytest reported 255 existing Rasterio pending-deprecation warnings. Ruff, Black, isort, 14 frontend tests and the production build passed.
+- No pilot inference or scientific evaluation was run. The caller must provide correctly registered features. Maximum class probability remains uncalibrated. The independent review of the separate spatial metrics branch is still pending.
