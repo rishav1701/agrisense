@@ -67,6 +67,23 @@ The directory appears after both stacks pass the checks and all files are writte
 
 These provisional inputs retain separate grids and time axes. The command stops before scientific alignment, model inference or dashboard delivery.
 
+### Checking the classifier export (`T-P2-SC-002`)
+
+Run `python -m pytest -q tests/models/test_classification_export.py` from the repository root with the science dependencies installed. The tests use synthetic inputs in temporary directories. The pilot has no accepted crop map or independent accuracy results.
+
+The Python function `src.models.classification_export.predict_and_export_crop_raster` takes a fitted classifier, explicit model and feature versions, an ordered feature array, feature names, a validity mask and the `CON-03` manifest for that exact grid or window. Callers must verify that the feature derivation and geographic alignment match the intended study. Matching array dimensions cannot establish geographic registration. Process one prepared window at a time to limit memory use.
+
+Choose a new local output directory for each export. It appears only after all four files are written.
+
+| File | Contents |
+|---|---|
+| `classes.tif` | Estimated integer class IDs in the input CRS and affine grid. The nodata code is −1. Zero can be a valid class. |
+| `uncertainty.tif` | Two float32 bands containing uncalibrated maximum class probability and predictive entropy in nats. Both use NaN for missing cells. Neither measures accuracy. |
+| `observations.json` | The input `CON-03` manifest, including its source timelines and limitations. |
+| `manifest.json` | The `CON-04` result with relative raster paths, class definitions, training sources, split design, model and feature versions, and null evaluation metrics. |
+
+The GeoTIFF tags retain the input stack ID, feature order and training context. The adapter uses the existing classifier's mask and non-finite feature handling. It performs no training, feature selection, scientific validation or reprojection.
+
 ## Remaining evidence and coordination needed
 
 1. Member A review of the EPSG:32643/20 m satellite grid, S1 orbit/filter and ratio convention, ERA5 daily temporal convention and variable units, and the suitability of the SCL mask. No shared contract or scientific method is treated as approved by this checkpoint.
