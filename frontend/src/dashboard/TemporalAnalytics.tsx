@@ -85,7 +85,10 @@ function SeriesChart({ series, view }: { series: TemporalSeries; view: TemporalA
                   className="temporal-line"
                 />
               )}
-              {segment.map((point) => (
+              {/* Keep the full line and CSV. Limit overlapping SVG tooltip markers on dense traces. */}
+              {segment.filter((point, i) =>
+                i === 0 || i === segment.length - 1 || Math.floor(point.x) !== Math.floor(segment[i - 1].x)
+              ).map((point) => (
                 <circle key={point.timestamp} cx={point.x} cy={point.y} r="3.5" className="temporal-point">
                   <title>{`${point.timestamp}: ${point.value} ${series.unit}`}</title>
                 </circle>

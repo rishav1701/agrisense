@@ -7,7 +7,23 @@ from datetime import date, timedelta
 import numpy as np
 import pytest
 
-from src.models.phenology import detect_transition_candidates
+from src.models.phenology import _local_polynomial, detect_transition_candidates
+
+
+def test_irregular_window_support_includes_both_endpoints() -> None:
+    """Compare sliding windows with direct selection on a synthetic linear curve."""
+    days = np.array([0.0, 0.25, 1, 1.25, 2, 7, 7.5, 8.5])
+    values = 2 * days + 1
+    smooth, slopes, support = _local_polynomial(
+        days, values, window_days=2, polynomial_order=1, minimum_observations=3
+    )
+    expected = np.array([np.count_nonzero(np.abs(days - day) <= 1) for day in days])
+    np.testing.assert_array_equal(support, expected)
+    usable = expected >= 3
+    np.testing.assert_allclose(smooth[usable], values[usable])
+    np.testing.assert_allclose(slopes[usable], 2)
+    assert np.isnan(smooth[~usable]).all()
+    assert np.isnan(slopes[~usable]).all()
 
 
 def _synthetic_curve() -> tuple[list[str], list[float]]:
