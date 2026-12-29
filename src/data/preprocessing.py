@@ -51,6 +51,104 @@ class SatelliteFeatureStack:
     manifest: ObservationStackManifest
 
 
+@dataclass(frozen=True)
+class ObservationCoverage:
+    """Software quality summary for one variable on its original time axis.
+
+    Counts are per acquisition timestamp. Outside the selected footprint the
+    pixel count is -1, distinct from zero valid observations inside it.
+    """
+
+    variable_name: str
+    source_id: str
+    timestamps: tuple[str, ...]
+    footprint_pixels: int
+    valid_pixels: NDArray[np.int64]
+    valid_fraction: NDArray[np.float64]
+    observations_per_pixel: NDArray[np.int64]
+
+
+def summarize_observation_coverage(
+    stack: SatelliteFeatureStack,
+    variable_name: str,
+    *,
+    footprint: BoolArray | None = None,
+) -> ObservationCoverage:
+    """Count available observations without resampling or combining sensors.
+
+    Args:
+        stack: Assembled or cached stack with source-specific validity masks.
+        variable_name: Manifest variable whose acquisition support to summarize.
+        footprint: Optional boolean selection on the declared grid. The default
+            denominator is the entire grid, including unsampled pixels. Supply
+            an aligned AOI mask explicitly for AOI-specific fractions.
+
+    Returns:
+        Valid pixel counts and fractions per timestamp, including zero-coverage
+        dates, and the number of finite, valid observations for each pixel.
+
+    Raises:
+        ValueError: If the variable, timeline, grid or selection is inconsistent.
+    """
+    manifest = stack.manifest
+    variables = [item for item in manifest.variables if item.name == variable_name]
+    if (
+        len(variables) != 1
+        or variable_name not in stack.variables
+        or variable_name not in stack.validity_masks
+    ):
+        raise ValueError("expected one declared variable with values and a mask")
+    source_id = variables[0].source_reference
+    sources = [item for item in manifest.sources if item.source_id == source_id]
+    if len(sources) != 1 or not sources[0].timestamps or manifest.grid_shape is None:
+        raise ValueError("expected a unique source timeline and declared grid")
+    timestamps = tuple(sources[0].timestamps)
+    shape = manifest.grid_shape
+    values = stack.variables[variable_name]
+    mask = stack.validity_masks[variable_name]
+    if (
+        values.shape != (len(timestamps), *shape)
+        or mask.shape != values.shape
+        or mask.dtype != np.bool_
+    ):
+        raise ValueError("variable and mask must match the source timeline and grid")
+
+    pixels = shape[0] * shape[1]
+    if footprint is not None:
+        if (
+            not isinstance(footprint, np.ndarray)
+            or footprint.dtype != np.bool_
+            or footprint.shape != shape
+        ):
+            raise ValueError("footprint must be a boolean array matching the grid")
+        pixels = int(np.count_nonzero(footprint))
+        if pixels == 0:
+            raise ValueError("footprint must select at least one pixel")
+
+    # Reuse a single spatial buffer regardless of the number of dates.
+    valid = np.empty(shape, dtype=bool)
+    by_pixel = np.zeros(shape, dtype=np.int64)
+    by_time = np.empty(len(timestamps), dtype=np.int64)
+    for index in range(len(timestamps)):
+        np.isfinite(values[index], out=valid)
+        valid &= mask[index]
+        if footprint is not None:
+            valid &= footprint
+        by_time[index] = np.count_nonzero(valid)
+        by_pixel += valid
+    if footprint is not None:
+        by_pixel[~footprint] = -1
+    return ObservationCoverage(
+        variable_name=variable_name,
+        source_id=source_id,
+        timestamps=timestamps,
+        footprint_pixels=pixels,
+        valid_pixels=by_time,
+        valid_fraction=by_time / pixels,
+        observations_per_pixel=by_pixel,
+    )
+
+
 def _utc_key(value: str) -> datetime:
     """Parse a contract-compatible date or UTC timestamp for interval checks."""
     try:

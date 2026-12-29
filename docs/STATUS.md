@@ -407,3 +407,9 @@ See [`docs/WORK_STATUS.md`](WORK_STATUS.md), [`docs/AOI_DECISION.md`](AOI_DECISI
 - The exploratory loader uses the acquisition manifests, validates dates, grids, band order and nodata, and requires explicit label review attestation. A read-only comparison against `d299586` on the provisional Jurala cache preserved all 156 included rows, 13 feature columns and their values. No new fit, data acquisition or validation was performed on the pilot.
 - `T-P2-DE-005` checks each shared source timeline once and keeps independent masks. `T-P2-SC-003` uses moving window boundaries on sorted dates with unchanged regression inputs and thresholds.
 - Python passed 117 tests and 12 subtests. The dashboard passed 12 tests and the production build. Scientific review and the existing handoff gates remain open.
+
+## 40. Satellite coverage software checkpoint — 2026-12-29
+
+- On `rishav`, `T-P2-DE-005` adds `summarize_observation_coverage(stack, variable_name, footprint=...)`. Each source keeps its own acquisition timestamps. The helper returns valid pixel counts and fractions at each timestamp and a raster of valid observation counts. It includes zero-coverage dates and never interpolates.
+- The default denominator is the full grid. An explicit boolean footprint restricts coverage to selected pixels. A count of -1 marks pixels outside that footprint, while zero marks selected pixels with no valid observations. Callers must check alignment of the footprint.
+- The combined branch passed 125 Python tests, 15 subtests, 14 dashboard tests and the production build. Synthetic software checks cover independent sensor times, missing values, zero-coverage dates, footprint exclusions and metadata mismatches. The common grid, source suitability and real-data handoff remain under review.
