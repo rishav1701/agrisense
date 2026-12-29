@@ -9,6 +9,17 @@
 
 Rishav Raj, Peter Livins and Ashwanth C may pick any available task. Claim a temporary work item by a branch/draft PR, describe scope and affected paths, and coordinate overlap. Existing contributions and past reviews remain in dated checkpoints and Git history. No permanent domain owner, mandatory named reviewer or approval-only block.
 
+### Rishav Raj’s current work — 2026-12-29
+
+Coordinate edits to the paths below with Rishav before starting overlapping work. Other tasks remain available. These entries track software changes only. Existing scientific and data handoff requirements still apply.
+
+| Task | Scope and branch | Files affected |
+|---|---|---|
+| `T-P2-DE-006` | Cache validation on read and write, targeting `main` from `fix/T-P2-DE-006-cache-and-chart` | `src/data/cache.py`, `tests/data/test_cache.py` |
+| `T-P2-AP-003` | Large temporal chart handling, same fix branch and target | `frontend/src/dashboard/temporalAnalyticsData.mjs`, `frontend/src/dashboard/TemporalAnalytics.tsx`, `frontend/tests/temporalAnalytics.test.mjs` |
+| `T-P2-DE-005` | Per-date coverage and per-pixel valid observation counts on `rishav` | `src/data/preprocessing.py`, `tests/data/test_preprocessing.py` |
+| `T-P2-SC-002`, `T-P2-SC-003` | Batched prediction, input checks and phenology window optimization on `rishav` | `src/models/classifier.py`, `src/models/phenology.py`, `scripts/explore_jurala_crop_rf.py`, related tests under `tests/models/` |
+
 ## 2. Shared paths
 
 | Workstream | Relevant paths |
