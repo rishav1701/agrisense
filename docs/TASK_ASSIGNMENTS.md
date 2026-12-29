@@ -11,7 +11,7 @@ Rishav Raj, Peter Livins and Ashwanth C may pick any available task. Claim a tem
 
 ### Rishav Raj’s current work — 2026-12-29
 
-**Claimed — `T-P2-DE-006`, weather cache on the downloaded grid.** Rishav Raj is preparing the local ERA5-Land time series on `feat/T-P2-DE-006-weather-grid-cache`. Coordinate edits to `scripts/build_jurala_weather_cache.py`, `tests/data/test_jurala_weather_cache.py` and the reproduction notes with Rishav. The acquisition scripts and shared contracts are outside this change.
+**Ready for review — `T-P2-DE-006`, weather cache on the downloaded grid.** Rishav Raj pushed [1872af0](https://github.com/rishav1701/agrisense/commit/1872af005394a6a0c6e57b6223a011d1ad3834c2) to `feat/T-P2-DE-006-weather-grid-cache`. Coordinate edits to `scripts/build_jurala_weather_cache.py`, `tests/data/test_jurala_weather_cache.py` and the reproduction notes with Rishav until integration. The acquisition scripts and shared contracts are unchanged.
 
 **Integrated — `T-P2-DE-005`, windowed satellite stack assembly.** [Merge 0c653e0](https://github.com/rishav1701/agrisense/commit/0c653e019483da5cedd36380f25c10dabfe9a654) brought the builder, tests and reproduction notes into `integration/pilot`. The windowed assembly work is no longer an active claim.
 
@@ -218,7 +218,7 @@ Any contributor may proceed with software-only satellite-stage work in parallel 
 - **Blockers:** ERA5-Land query/extraction and a daily gridded output require an approved study AOI/time interval, source-band mapping, and local-day/grid conventions. The pure ET0 calculation kernel is implemented and reference-tested; ingestion and product handoff remain open.
 
 #### `T-P2-DE-006`: ERA5-to-Satellite Assembly and Cache
-- **Claimed (2026-12-29, Rishav Raj).** Cache the provisional daily ERA5-Land products on their downloaded grid with source metadata, per-variable masks and UTC timestamps. Verify cache round trips. Alignment with the satellite grid remains pending.
+- **Weather cache ready for review (2026-12-29, Rishav Raj).** The provisional stack keeps the downloaded grid, source projection, UTC timestamps, units and independent masks. All 570 daily band arrays matched the input products at float32 precision after a cache round trip. See [status section 46](STATUS.md). Satellite alignment and acceptance of the combined handoff remain open.
 - **Objective:** Assemble the completed satellite package with ERA5-Land into approved `CON-03` and implement caching.
 
 - **Relevant files (shared):** `src/data/observation_assembly.py`, `src/data/cache.py`, assembly/cache tests.
