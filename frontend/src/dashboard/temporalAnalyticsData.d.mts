@@ -50,6 +50,7 @@ export function validateTemporalView(view: TemporalAnalyticsView): TemporalAnaly
 export function filterTemporalView(
   view: TemporalAnalyticsView,
   interval: TemporalAnalyticsView["interval"],
+  seriesId?: string,
 ): TemporalAnalyticsView;
 export function parseTemporalViewJson(contents: string): TemporalAnalyticsView;
 export function buildChartModel(

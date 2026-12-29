@@ -20,6 +20,7 @@ import rasterio
 import requests
 from rasterio.features import geometry_mask
 
+from src.data.era5land import BAND_UNITS
 from src.data.sentinel_stac_assets import load_aoi_geometry
 
 PROJECT_ID = "gen-lang-client-0019009833"
@@ -29,31 +30,8 @@ START_DATE = date(2021, 8, 27)
 END_DATE = date(2021, 10, 23)  # exclusive
 COLLECTION_ID = "ECMWF/ERA5_LAND/DAILY_AGGR"
 NOMINAL_SCALE_M = 11_132
-BANDS = (
-    "temperature_2m",
-    "temperature_2m_min",
-    "temperature_2m_max",
-    "dewpoint_temperature_2m",
-    "surface_pressure",
-    "u_component_of_wind_10m",
-    "v_component_of_wind_10m",
-    "total_precipitation_sum",
-    "surface_net_solar_radiation_sum",
-    "surface_net_thermal_radiation_sum",
-)
-BAND_UNITS = {
-    "temperature_2m": "K",
-    "temperature_2m_min": "K",
-    "temperature_2m_max": "K",
-    "dewpoint_temperature_2m": "K",
-    "surface_pressure": "Pa",
-    "u_component_of_wind_10m": "m s-1",
-    "v_component_of_wind_10m": "m s-1",
-    "total_precipitation_sum": "m water equivalent per daily accumulation",
-    "surface_net_solar_radiation_sum": "J m-2 per daily accumulation",
-    "surface_net_thermal_radiation_sum": "J m-2 per daily accumulation",
-}
-BAND_DESCRIPTIONS = tuple(BAND_UNITS)
+BANDS = tuple(BAND_UNITS)
+BAND_DESCRIPTIONS = BANDS
 
 
 def _download(url: str, destination: Path) -> int:

@@ -10,6 +10,20 @@ from __future__ import annotations
 
 import math
 
+# Jurala download order and source units, shared by acquisition and offline readers.
+BAND_UNITS = {
+    "temperature_2m": "K",
+    "temperature_2m_min": "K",
+    "temperature_2m_max": "K",
+    "dewpoint_temperature_2m": "K",
+    "surface_pressure": "Pa",
+    "u_component_of_wind_10m": "m s-1",
+    "v_component_of_wind_10m": "m s-1",
+    "total_precipitation_sum": "m water equivalent per daily accumulation",
+    "surface_net_solar_radiation_sum": "J m-2 per daily accumulation",
+    "surface_net_thermal_radiation_sum": "J m-2 per daily accumulation",
+}
+
 
 def calculate_fao56_reference_et0(
     *,

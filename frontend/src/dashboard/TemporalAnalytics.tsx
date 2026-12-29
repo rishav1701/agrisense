@@ -55,7 +55,7 @@ function SeriesChart({ series, view }: { series: TemporalSeries; view: TemporalA
           className="temporal-chart"
           viewBox={`0 0 ${CHART_WIDTH} ${CHART_HEIGHT}`}
           role="img"
-          aria-label={`${series.label} over time, measured in ${series.unit}`}
+          aria-label={`${series.label} over time (${series.unit})`}
         >
           <line x1={X_PADDING} x2={X_PADDING} y1={Y_PADDING} y2={plotBottom} className="chart-axis" />
           <line x1={X_PADDING} x2={xEnd} y1={plotBottom} y2={plotBottom} className="chart-axis" />
@@ -125,6 +125,9 @@ function downloadCsv(view: TemporalAnalyticsView) {
 export function TemporalAnalytics({ view, loading = false, error = null }: Props) {
   const [rangeStart, setRangeStart] = useState(view?.interval.start ?? "");
   const [rangeEnd, setRangeEnd] = useState(view?.interval.end ?? "");
+  const [weatherBand, setWeatherBand] = useState("");
+
+  useEffect(() => setWeatherBand(""), [view]);
 
   useEffect(() => {
     setRangeStart(view?.interval.start ?? "");
@@ -138,7 +141,7 @@ export function TemporalAnalytics({ view, loading = false, error = null }: Props
       <div className="temporal-empty" role="status">
         <span className="section-kicker">TEMPORAL ANALYTICS</span>
         <h2>No temporal product loaded</h2>
-        <p>Choose a reviewed producer-projected JSON file above. Structural validation checks its metadata and timestamps, not scientific validity.</p>
+        <p>Choose a satellite or ERA5-Land weather JSON file above to explore daily values, filter dates and export a CSV. Check the source and limitations before interpreting estimates.</p>
       </div>
     );
   }
@@ -153,9 +156,12 @@ export function TemporalAnalytics({ view, loading = false, error = null }: Props
     );
   }
 
+  const isWeather = view.series.length > 0 && view.series.every(
+    (series) => series.sourceReference.startsWith("ECMWF/ERA5_LAND/DAILY_AGGR / "),
+  );
   let filteredView: TemporalAnalyticsView;
   try {
-    filteredView = filterTemporalView(view, { start: rangeStart, end: rangeEnd });
+    filteredView = filterTemporalView(view, { start: rangeStart, end: rangeEnd }, isWeather ? weatherBand : "");
   } catch (caught) {
     return (
       <>
@@ -192,8 +198,9 @@ export function TemporalAnalytics({ view, loading = false, error = null }: Props
       <header className="panel-heading temporal-page-heading">
         <div>
           <div className="section-kicker">TEMPORAL ANALYTICS</div>
-          <h2 id="temporal-title">Observations and stage transitions</h2>
+          <h2 id="temporal-title">{isWeather ? "Daily weather · ERA5-Land" : "Observations and stage transitions"}</h2>
           <p>{filteredView.interval.start} through {filteredView.interval.end} (end exclusive)</p>
+          {isWeather && <p>Coarse grid estimates in UTC. The CSV follows your variable and date selection.</p>}
         </div>
         <div className="temporal-actions">
           <div className="temporal-filter" aria-label="Temporal date filter">
@@ -205,6 +212,16 @@ export function TemporalAnalytics({ view, loading = false, error = null }: Props
           </button>
         </div>
       </header>
+      {isWeather && (
+        <div className="temporal-filter">
+          <label>Weather variable
+            <select value={weatherBand} onChange={(event) => setWeatherBand(event.target.value)}>
+              <option value="">All weather variables</option>
+              {view.series.map((s) => <option key={s.id} value={s.id}>{s.label} ({s.unit})</option>)}
+            </select>
+          </label>
+        </div>
+      )}
       {filteredView.series.map((series) => <SeriesChart key={series.id} series={series} view={filteredView} />)}
       {filteredView.stageTransitions.length > 0 && (
         <section className="stage-transition-list" aria-label="Growth-stage transitions">
