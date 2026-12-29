@@ -11,7 +11,9 @@ Rishav Raj, Peter Livins and Ashwanth C may pick any available task. Claim a tem
 
 ### Rishav Raj’s current work — 2026-12-29
 
-**Ready for review — `T-P2-DE-002`, Sentinel-2 daily mosaics.** Rishav Raj completed the offline builder in [`c8138da`](https://github.com/rishav1701/agrisense/commit/c8138daefd456a2bdb183bdf26ba07d87f6f5a83) on `feat/T-P2-DE-002-jurala-s2-mosaics`. Coordinate overlapping edits to `scripts/build_jurala_s2_products.py`, `tests/data/test_build_jurala_s2_products.py` and the reproduction notes with Rishav until integration.
+**Claimed — `T-P4-DE-006`, seasonal cache integrity checks.** Rishav Raj is checking the provisional Jurala inventory across all dates on `feat/T-P4-DE-006-seasonal-cache-integrity`. Coordinate overlapping edits to `scripts/build_jurala_seasonal_manifest.py` and `tests/data/test_build_jurala_seasonal_manifest.py` with Rishav. This work uses existing local products only.
+
+**Integrated — `T-P2-DE-002`, Sentinel-2 daily mosaics.** [Merge 46b8ee0](https://github.com/rishav1701/agrisense/commit/46b8ee03c8812492e2cadffd420efaf3cd262c81) brought the offline builder, tests and reproduction notes into `integration/pilot`. The mosaic work is no longer an active claim.
 
 **Integrated — `T-P2-DE-003`, Sentinel-1 study-area masking.** [Merge 2ef518e](https://github.com/rishav1701/agrisense/commit/2ef518e1a6a76a28ff0fc02996a67069baee76e5) brought the fix and regression tests into `integration/pilot`. The masking work is no longer an active claim.
 
@@ -153,7 +155,7 @@ Any contributor may proceed with software-only satellite-stage work in parallel 
 #### Workstream 1: Satellite Processing
 
 #### `T-P2-DE-002`: Sentinel-2 Optical Data Ingestion & Cloud Masking
-- **Daily mosaic software complete on branch (2026-12-29, Rishav Raj).** The offline builder reproduced all 22 local float32 NDVI, EVI and validity products from 88 cached quadrants, including six dates without valid observations. See [the verification record](STATUS.md#43-sentinel-2-daily-mosaics--2026-12-29). Integration, grid and cloud-screening review and scientific acceptance remain open.
+- **Daily mosaic software integrated into `integration/pilot` (2026-12-29, Rishav Raj).** The offline builder reproduced all 22 local float32 NDVI, EVI and validity products from 88 cached quadrants, including six dates without valid observations. See [the verification record](STATUS.md#43-sentinel-2-daily-mosaics--2026-12-29). Grid and cloud-screening review and scientific acceptance remain open.
 - **Objective:** Query Sentinel-2 L2A Surface Reflectance, apply cloud/shadow masking via documented quality bands, and calculate selected optical indices (NDVI, EVI, `NDWI_MCF` and/or `NDWI_GAO`).
 
 - **Relevant files (shared):** `src/data/sentinel2.py`, `tests/data/test_sentinel2.py`
@@ -346,6 +348,7 @@ Any contributor may proceed with software-only satellite-stage work in parallel 
 ### Phase P4: Real-Data Campaign Execution
 
 #### `T-P4-DE-006`: Seasonal Observation Acquisition for Study Area
+- **Claimed (2026-12-29, Rishav Raj).** Verify every cached product against its acquisition dates, grid and band metadata. Check missing observations and daily weather gaps without inferring satellite revisit dates. No acquisition, grid approval or P3 acceptance is included.
 - **Objective:** Ingest and cache seasonal Sentinel-1, Sentinel-2, and ERA5-Land records for the accepted pilot command area, and any additional AOIs explicitly selected for an evidence-backed evaluation; identify coverage gaps by AOI/source.
 
 - **Relevant files (shared):** `data/cache/` (Gitignored), `scripts/download_season.py`
