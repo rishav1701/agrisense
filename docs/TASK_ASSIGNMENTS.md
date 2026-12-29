@@ -11,7 +11,7 @@ Rishav Raj, Peter Livins and Ashwanth C may pick any available task. Claim a tem
 
 ### Rishav Raj’s current work — 2026-12-29
 
-**Claimed — `T-P6-AP-004`, clean-clone dashboard verification.** Rishav Raj is checking the local preview from an isolated installation on `feat/T-P6-AP-004-dashboard-smoke-test`. Coordinate edits to `scripts/check_dashboard.py`, `tests/dashboard/test_dashboard_smoke.py` and `docs/USER_GUIDE.md` with Rishav. No frontend or API changes are planned.
+**Ready for review — `T-P6-AP-004`, clean-clone dashboard verification.** Rishav Raj pushed [f527e95](https://github.com/rishav1701/agrisense/commit/f527e95ab9b5a29f1093c1b93206b688f849f6c5) to `feat/T-P6-AP-004-dashboard-smoke-test`. Coordinate edits to `scripts/check_dashboard.py`, `tests/dashboard/test_dashboard_smoke.py` and `docs/USER_GUIDE.md` with Rishav until integration. Frontend and API code are unchanged.
 
 **Integrated — `T-P2-SC-002`, georeferenced classifier export.** [Merge 5925529](https://github.com/rishav1701/agrisense/commit/59255290c2406d925384b9141ab40fa3b5e16a37) brought the adapter, tests and documentation into `integration/pilot`. This export is no longer an active claim.
 
@@ -429,7 +429,7 @@ Any contributor may proceed with software-only satellite-stage work in parallel 
 ### Phase P6: Documentation, Demonstration & Academic Presentation
 
 #### `T-P6-AP-004`: Final Dashboard Polishing & Demonstration Packaging
-- **Claimed (2026-12-29, Rishav Raj).** Verify the current preview with an isolated Python environment, a fresh frontend build and a local HTTP smoke test. Final scientific demonstration packaging remains separate.
+- **Clean-clone smoke test ready for review (2026-12-29, Rishav Raj).** The preview passed the local HTTP check in a fresh Windows clone using isolated Python dependencies and a clean frontend build. See [status section 51](STATUS.md). Browser interaction, final product integration and scientific demonstration packaging remain open.
 - **Objective:** Polish UI styling, optimize map rendering speed, package demonstration sample data, and verify clean-clone execution.
 
 - **Relevant files (shared):** `frontend/`, `src/api/`, `docs/USER_GUIDE.md` (React + TypeScript and FastAPI implementation selected under DEC-01).
