@@ -11,7 +11,7 @@ Rishav Raj, Peter Livins and Ashwanth C may pick any available task. Claim a tem
 
 ### Rishav Raj’s current work — 2026-12-29
 
-**Claimed — `T-P2-DE-002`, Sentinel-2 daily mosaics.** Rishav Raj is implementing offline reconstruction of Jurala products from the existing acquisition manifest and four tiles per date on `feat/T-P2-DE-002-jurala-s2-mosaics`. Coordinate overlapping edits to `scripts/build_jurala_s2_products.py`, `tests/data/test_build_jurala_s2_products.py` and the reproduction notes with Rishav.
+**Ready for review — `T-P2-DE-002`, Sentinel-2 daily mosaics.** Rishav Raj completed the offline builder in [`c8138da`](https://github.com/rishav1701/agrisense/commit/c8138daefd456a2bdb183bdf26ba07d87f6f5a83) on `feat/T-P2-DE-002-jurala-s2-mosaics`. Coordinate overlapping edits to `scripts/build_jurala_s2_products.py`, `tests/data/test_build_jurala_s2_products.py` and the reproduction notes with Rishav until integration.
 
 **Integrated — `T-P2-DE-003`, Sentinel-1 study-area masking.** [Merge 2ef518e](https://github.com/rishav1701/agrisense/commit/2ef518e1a6a76a28ff0fc02996a67069baee76e5) brought the fix and regression tests into `integration/pilot`. The masking work is no longer an active claim.
 
@@ -153,7 +153,7 @@ Any contributor may proceed with software-only satellite-stage work in parallel 
 #### Workstream 1: Satellite Processing
 
 #### `T-P2-DE-002`: Sentinel-2 Optical Data Ingestion & Cloud Masking
-- **Claimed (2026-12-29, Rishav Raj).** Build daily float32 NDVI, EVI and validity products from cached quadrants. Validate grid alignment, project the AOI, preserve missingness and check reproducibility without altering provider filters or resampling rules.
+- **Daily mosaic software complete on branch (2026-12-29, Rishav Raj).** The offline builder reproduced all 22 local float32 NDVI, EVI and validity products from 88 cached quadrants, including six dates without valid observations. See [the verification record](STATUS.md#43-sentinel-2-daily-mosaics--2026-12-29). Integration, grid and cloud-screening review and scientific acceptance remain open.
 - **Objective:** Query Sentinel-2 L2A Surface Reflectance, apply cloud/shadow masking via documented quality bands, and calculate selected optical indices (NDVI, EVI, `NDWI_MCF` and/or `NDWI_GAO`).
 
 - **Relevant files (shared):** `src/data/sentinel2.py`, `tests/data/test_sentinel2.py`
