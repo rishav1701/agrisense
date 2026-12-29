@@ -4,16 +4,24 @@ This guide covers the current local research preview. It does not describe a pro
 
 ## Start the application
 
-From the repository root, install frontend dependencies and build the browser app:
+For a fresh checkout, start in the repository root with Python 3.12 and Node.js 22 with npm available. These PowerShell commands create a local Python environment, install the preview dependencies and build the browser app from the lockfile. If you already have a project environment, skip the first command. Use the path to your Python executable if `python` is unavailable.
 
 ```powershell
-cd frontend
-npm ci
-npm run build
-cd ..
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-app.txt
+npm.cmd --prefix frontend ci
+npm.cmd --prefix frontend run build
 ```
 
-Start the API and served frontend:
+Run the local smoke test after the build. This works without Earth Engine credentials, downloaded imagery or the optional science packages.
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.check_dashboard
+```
+
+Look for `"status": "passed"`. The check starts a temporary server on an available loopback port, checks the HTML, JavaScript and CSS responses, checks API health and readiness, then submits valid and invalid synthetic study-area requests. The server stops automatically. If the build is missing or an asset fails, rerun the frontend build and repeat the check. This verifies HTTP delivery only. Open the dashboard to check rendering and interaction.
+
+Start the API and served frontend in a separate step.
 
 ```powershell
 .\.venv\Scripts\python.exe -m uvicorn src.api.main:app --host 127.0.0.1 --port 8000
