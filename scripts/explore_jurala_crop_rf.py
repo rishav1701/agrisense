@@ -7,14 +7,17 @@ local cache. It does not evaluate accuracy or produce an accepted crop map.
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 from collections import Counter
+from datetime import date
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 import rasterio
+from rasterio.enums import MaskFlags
 from rasterio.warp import transform
 
 from src.contracts.schemas import ClassDefinition, ProvenanceReference
@@ -32,7 +35,27 @@ OUTPUT_ROOT = Path("data/cache/satellite-handoff/crop-rf-exploratory")
 SEED = 2026
 VALIDATION_VILLAGES = {"SOLIPURAM", "GUMMADAM"}
 TEST_VILLAGES = {"RECHINTALA", "JURIAL"}
-SAMPLE_STATUS = "Crop is present and clearly identifiable"
+START_DATE = date(2021, 8, 27)
+END_DATE = date(2021, 10, 23)
+STUDY_WINDOW = {
+    "start_inclusive": START_DATE.isoformat(),
+    "end_exclusive": END_DATE.isoformat(),
+}
+
+
+def _season_products(root: Path) -> list[Path]:
+    """Select only the dated products declared by the sensor's acquisition run."""
+    manifest = json.loads((root.parent / "manifest.json").read_text(encoding="utf-8"))
+    dates = sorted(date.fromisoformat(entry["date"]) for entry in manifest["dates"])
+    if not dates or len(set(dates)) != len(dates):
+        raise ValueError(f"Missing or duplicate acquisition dates for {root}")
+    if dates[0] < START_DATE or dates[-1] >= END_DATE:
+        raise ValueError(f"Acquisition outside the Jurala study window for {root}")
+    paths = [root / f"{day.isoformat()}.tif" for day in dates]
+    for path in paths:
+        if not path.is_file():
+            raise FileNotFoundError(f"Missing declared satellite product: {path}")
+    return paths
 
 
 def _english_label(raw_label: str) -> str:
@@ -40,12 +63,46 @@ def _english_label(raw_label: str) -> str:
     return raw_label.split("|", maxsplit=1)[0].strip()
 
 
+def _sample_series(
+    paths: list[Path],
+    grid: tuple[rasterio.crs.CRS, rasterio.Affine, tuple[int, int]],
+    coordinates: list[tuple[float, float]],
+    bands: tuple[str, ...],
+) -> list[list[np.ndarray]]:
+    """Collect valid observations in acquisition order for each point."""
+    series: list[list[np.ndarray]] = [[] for _ in coordinates]
+    for path in paths:
+        with rasterio.open(path) as raster:
+            if (raster.crs, raster.transform, raster.shape) != grid:
+                raise ValueError(f"Mixed satellite grid in {path}")
+            if raster.descriptions != bands:
+                raise ValueError(f"Unexpected satellite band order in {path}")
+            # For nodata-only products compare the sampled values in one array.
+            # Read explicit dataset masks when present, including sidecar masks.
+            masked = any(
+                MaskFlags.per_dataset in flags or MaskFlags.alpha in flags
+                for flags in raster.mask_flag_enums
+            )
+            samples = list(raster.sample(coordinates, masked=masked))
+            if masked:
+                values = np.ma.vstack(samples).astype(np.float64).filled(np.nan)
+            else:
+                values = np.asarray(samples, dtype=np.float64)
+            valid = np.isfinite(values).all(axis=1) & (values[:, -1] > 0)
+            for column, nodata in enumerate(raster.nodatavals):
+                if nodata is not None:
+                    valid &= values[:, column] != nodata
+            for index in np.flatnonzero(valid):
+                series[index].append(values[index, :-1])
+    return series
+
+
 def _raster_features(
     label_rows: list[dict[str, Any]],
+    s2_paths: list[Path],
+    s1_paths: list[Path],
 ) -> tuple[np.ndarray, list[str], list[int]]:
     """Extract compact seasonal summaries at label GPS points."""
-    s2_paths = sorted(S2_ROOT.glob("2021-*.tif"))
-    s1_paths = sorted(S1_ROOT.glob("2021-*.tif"))
     if not s2_paths or not s1_paths:
         raise FileNotFoundError(
             "Provisional Sentinel-1 and Sentinel-2 products are required"
@@ -53,6 +110,9 @@ def _raster_features(
 
     with rasterio.open(s2_paths[0]) as template:
         target_crs = template.crs
+        grid = (target_crs, template.transform, template.shape)
+        if target_crs != rasterio.crs.CRS.from_epsg(32643):
+            raise ValueError("Expected the provisional Jurala grid in EPSG:32643")
     eastings, northings = transform(
         "EPSG:4326",
         target_crs,
@@ -60,33 +120,15 @@ def _raster_features(
         [float(row["latitude"]) for row in label_rows],
     )
     coordinates = list(zip(eastings, northings, strict=True))
-    s2_samples: list[list[tuple[float, float]]] = [[] for _ in label_rows]
-    s1_samples: list[list[tuple[float, float, float]]] = [[] for _ in label_rows]
-
-    for path in s2_paths:
-        with rasterio.open(path) as raster:
-            if raster.crs != target_crs:
-                raise ValueError(f"Mixed Sentinel-2 CRS in {path}")
-            samples = raster.sample(coordinates, indexes=[1, 2, 3])
-            for index, sample in enumerate(samples):
-                ndvi, evi, valid = (float(value) for value in sample)
-                if valid > 0 and np.isfinite(ndvi) and np.isfinite(evi):
-                    s2_samples[index].append((ndvi, evi))
-
-    for path in s1_paths:
-        with rasterio.open(path) as raster:
-            if raster.crs != target_crs:
-                raise ValueError(f"Mixed Sentinel-1 CRS in {path}")
-            samples = raster.sample(coordinates, indexes=[1, 2, 3, 4])
-            for index, sample in enumerate(samples):
-                vv, vh, ratio, valid = (float(value) for value in sample)
-                if (
-                    valid > 0
-                    and np.isfinite(vv)
-                    and np.isfinite(vh)
-                    and np.isfinite(ratio)
-                ):
-                    s1_samples[index].append((vv, vh, ratio))
+    s2_samples = _sample_series(
+        s2_paths, grid, coordinates, ("NDVI", "EVI", "valid_observation_mask")
+    )
+    s1_samples = _sample_series(
+        s1_paths,
+        grid,
+        coordinates,
+        ("VV_dB", "VH_dB", "VH_VV_linear_ratio", "valid_observation_mask"),
+    )
 
     names = [
         "s2_ndvi_median",
@@ -110,22 +152,20 @@ def _raster_features(
     ):
         if not s2_values or not s1_values:
             continue
-        ndvi_values = np.asarray([item[0] for item in s2_values], dtype=np.float64)
-        evi_values = np.asarray([item[1] for item in s2_values], dtype=np.float64)
+        optical = np.asarray(s2_values, dtype=np.float64)
+        medians = np.median(optical, axis=0)
+        maxima = optical.max(axis=0)
         sar_values = np.asarray(s1_values, dtype=np.float64)
         row = [
-            float(np.median(ndvi_values)),
-            float(np.max(ndvi_values)),
-            float(np.median(evi_values)),
-            float(np.max(evi_values)),
-            float(ndvi_values[0]),
-            float(ndvi_values[-1]),
+            medians[0],
+            maxima[0],
+            medians[1],
+            maxima[1],
+            optical[0, 0],
+            optical[-1, 0],
             float(len(s2_values)),
-            float(np.median(sar_values[:, 0])),
-            float(np.median(sar_values[:, 1])),
-            float(np.median(sar_values[:, 2])),
-            float(np.std(sar_values[:, 0])),
-            float(np.std(sar_values[:, 1])),
+            *np.median(sar_values, axis=0),
+            *np.std(sar_values[:, :2], axis=0),
             float(len(s1_values)),
         ]
         matrix.append(row)
@@ -133,42 +173,60 @@ def _raster_features(
     return np.asarray(matrix, dtype=np.float64), names, included
 
 
-def _sha256(path: Path) -> str:
-    """Return the SHA-256 digest for an input file."""
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
+def main(argv: list[str] | None = None) -> int:
+    """Fit an exploratory model after the caller attests to label review.
 
+    Args:
+        argv: CLI arguments, defaulting to the process arguments.
 
-def main() -> int:
-    """Fit a source-traceable exploratory model using fixed village groups."""
-    label_document = json.loads(LABEL_PATH.read_text(encoding="utf-8"))
+    Returns:
+        Zero on successful completion.
+    """
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--labels-verified",
+        action="store_true",
+        required=True,
+        help="Confirm a project reviewer verified the current label source and use terms.",
+    )
+    args = parser.parse_args(argv)
+    label_bytes = LABEL_PATH.read_bytes()
+    label_document = json.loads(label_bytes)
+    if label_document.get("study_window") != STUDY_WINDOW:
+        raise ValueError("Label study window does not match the Jurala pilot")
     rows = [
         row
         for row in label_document["features"]
-        if row.get("raw_label") and row.get("village") and row.get("mandal")
+        if _english_label(row.get("raw_label") or "")
+        and (row.get("village") or "").strip()
+        and (row.get("mandal") or "").strip()
     ]
-    x_all, feature_names, included = _raster_features(rows)
+    if not rows or any(
+        not START_DATE <= date.fromisoformat(row["date"]) < END_DATE for row in rows
+    ):
+        raise ValueError("Expected usable labels within the Jurala study window")
+    s2_paths = _season_products(S2_ROOT)
+    s1_paths = _season_products(S1_ROOT)
+    x_all, feature_names, included = _raster_features(rows, s2_paths, s1_paths)
+    if not included:
+        raise ValueError("No labels have usable features from both sensors")
     used_rows = [rows[index] for index in included]
     labels_by_name = [_english_label(str(row["raw_label"])) for row in used_rows]
     class_names = sorted(set(labels_by_name))
     ids = {name: index + 1 for index, name in enumerate(class_names)}
     y = np.asarray([ids[name] for name in labels_by_name], dtype=np.int32)
+    held_out = {village: "validation" for village in VALIDATION_VILLAGES}
+    held_out.update({village: "test" for village in TEST_VILLAGES})
+    villages = [row["village"].strip().upper() for row in used_rows]
     groups = np.asarray(
-        [f"{row['mandal']}::{row['village']}" for row in used_rows], dtype=object
-    )
-    partitions = np.asarray(
         [
-            "validation"
-            if str(row["village"]).upper() in VALIDATION_VILLAGES
-            else "test"
-            if str(row["village"]).upper() in TEST_VILLAGES
-            else "train"
-            for row in used_rows
+            f"{row['mandal'].strip().upper()}::{village}"
+            for row, village in zip(used_rows, villages, strict=True)
         ],
         dtype=object,
+    )
+    partitions = np.asarray(
+        [held_out.get(village, "train") for village in villages], dtype=object
     )
 
     label_source = ProvenanceReference(
@@ -200,7 +258,7 @@ def main() -> int:
         for name in class_names
     )
     context = VerifiedTrainingContext(
-        labels_verified=True,
+        labels_verified=args.labels_verified,
         label_sources=(label_source,),
         label_protocol="Use source records marked Crop is present and clearly identifiable; retain raw bilingual label separately; use English component only as model class key.",
         aoi_reference="config/study_area.geojson (TGRAC I&CAD layer 9 published AOI)",
@@ -249,12 +307,14 @@ def main() -> int:
         "status": "fit completed; not a production model or validated crop map",
         "label_source": label_document["source"],
         "label_retrieved_at_utc": label_document.get("retrieved_at_utc"),
-        "label_input_sha256": _sha256(LABEL_PATH),
+        "label_input_sha256": hashlib.sha256(label_bytes).hexdigest(),
         "aoi": "config/study_area.geojson",
-        "period": {"start_inclusive": "2021-08-27", "end_exclusive": "2021-10-23"},
+        "period": STUDY_WINDOW,
         "input_products": {
-            "sentinel2_product_count": len(list(S2_ROOT.glob("2021-*.tif"))),
-            "sentinel1_product_count": len(list(S1_ROOT.glob("2021-*.tif"))),
+            "sentinel2_product_count": len(s2_paths),
+            "sentinel1_product_count": len(s1_paths),
+            "sentinel2_dates": [path.stem for path in s2_paths],
+            "sentinel1_dates": [path.stem for path in s1_paths],
             "sentinel2_manifest": "data/cache/satellite-handoff/sentinel2/manifest.json",
             "sentinel1_manifest": "data/cache/satellite-handoff/sentinel1/manifest.json",
         },
@@ -301,8 +361,7 @@ def main() -> int:
         "accuracy_metrics": None,
         "limitations": [
             "Satellite grid and input handoffs remain provisional and have not passed P3 integration/review.",
-            "Paddy dominates; four minority classes have nine source records in total.",
-            "At least one class is absent from validation and test; no dependable multiclass metric is supported.",
+            "Class support may be sparse or absent in held-out villages. See class_support_by_partition before interpreting the fit.",
             "Village labels can be spatially clustered and GPS error is undocumented.",
             "The fitted model is for reproducible exploration only and must not be used as a validated crop map.",
         ],

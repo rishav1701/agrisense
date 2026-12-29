@@ -3,8 +3,10 @@
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 import numpy as np
+import pytest
 
 from src.contracts.schemas import ClassDefinition, ProvenanceReference
 from src.models.classifier import (
@@ -98,6 +100,81 @@ def fit_test_model(*, estimator=None, context=None, groups=None):
     )
 
 
+def test_batched_raster_preserves_strided_inputs_and_class_order() -> None:
+    """Exercise narrow tiles, missing pixels, ties and zero probability in a stub."""
+    model = fit_test_model()
+    model.estimator.classes_ = np.array([1, 0])
+    features = np.zeros((2, 5, 2), dtype=np.float32)[:, ::-1, :]
+    features[:, :, 0] = [[0, 1, 0.5, 1, 0], [0, 0, 1, 0, 1]]
+    features[0, 3, 1] = np.inf
+    mask = np.array([[1, 1, 1, 1, 0], [0, 0, 1, 1, 1]], dtype=bool)
+    original_mask = mask.copy()
+    batch_sizes = []
+
+    def synthetic_probabilities(samples: np.ndarray) -> np.ndarray:
+        batch_sizes.append(len(samples))
+        assert np.isfinite(samples).all()
+        return np.column_stack((samples[:, 0], 1 - samples[:, 0]))
+
+    with (
+        patch("src.models.classifier._BATCH_PIXELS", 2),
+        patch.object(model.estimator, "predict_proba", synthetic_probabilities),
+        np.errstate(all="raise"),
+    ):
+        result = predict_crop_raster(
+            model=model,
+            features=features,
+            validity_mask=mask,
+            feature_names=model.feature_names,
+        )
+    assert batch_sizes == [2, 1, 2, 1]
+    np.testing.assert_array_equal(mask, original_mask)
+    np.testing.assert_array_equal(
+        result.class_ids, [[0, 1, 1, -1, -1], [-1, -1, 1, 0, 1]]
+    )
+    np.testing.assert_array_equal(result.valid_mask, result.class_ids != -1)
+    np.testing.assert_allclose(
+        result.max_class_probability,
+        [[1, 1, 0.5, np.nan, np.nan], [np.nan, np.nan, 1, 1, 1]],
+    )
+    np.testing.assert_allclose(
+        result.predictive_entropy_nats,
+        [[0, 0, np.log(2), np.nan, np.nan], [np.nan, np.nan, 0, 0, 0]],
+    )
+
+
+@pytest.mark.parametrize("classes", [[0, 1, 1], [0.1, 1.1], [0, 2]])
+def test_invalid_estimator_class_mapping_is_rejected(classes: list[float]) -> None:
+    """Reject ambiguous or truncated probability-column IDs."""
+    model = fit_test_model()
+    model.estimator.classes_ = np.asarray(classes)
+    with pytest.raises(ValueError, match="class_map"):
+        predict_crop_raster(
+            model=model,
+            features=np.ones((1, 1, 2)),
+            validity_mask=np.ones((1, 1), bool),
+            feature_names=model.feature_names,
+        )
+
+
+def test_invalid_probability_in_later_batch_is_rejected() -> None:
+    """Check every synthetic batch, including a value just above one."""
+    model = fit_test_model()
+    with (
+        patch("src.models.classifier._BATCH_PIXELS", 1),
+        patch.object(
+            model.estimator, "predict_proba", side_effect=[[[0, 1]], [[1.000001, 0]]]
+        ),
+        pytest.raises(ValueError, match="normalized probabilities"),
+    ):
+        predict_crop_raster(
+            model=model,
+            features=np.ones((2, 1, 2)),
+            validity_mask=np.ones((2, 1), bool),
+            feature_names=model.feature_names,
+        )
+
+
 class CropClassifierTests(unittest.TestCase):
     """Check software guardrails, not model quality or scientific results."""
 
@@ -128,6 +205,8 @@ class CropClassifierTests(unittest.TestCase):
             fit_test_model(context=training_context(labels_verified=False))
         with self.assertRaisesRegex(ValueError, "must not cross data partitions"):
             fit_test_model(groups=["a", "b", "c", "d", "a", "f"])
+        with self.assertRaisesRegex(ValueError, "must not cross data partitions"):
+            fit_test_model(groups=["a", "b", "c", "d", " a ", "f"])
 
     def test_inference_rejects_changed_feature_order(self):
         model = fit_test_model()
@@ -148,9 +227,7 @@ class CropClassifierTests(unittest.TestCase):
             n_jobs=1,
         )
         model = fit_test_model(estimator=estimator)
-        sample_features = np.array(
-            [[[0.1, 1.0], [0.9, 1.0]]], dtype=np.float32
-        )
+        sample_features = np.array([[[0.1, 1.0], [0.9, 1.0]]], dtype=np.float32)
         mask = np.ones((1, 2), dtype=np.bool_)
         before = predict_crop_raster(
             model=model,

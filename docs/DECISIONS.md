@@ -160,6 +160,8 @@ On 2026-10-31, the project owner explicitly approved proceeding with all remaini
 - **Evidence / Source:** `IDP_Review_1_AgriSense (1).pdf` p. 4, 23; Breiman (2001) [Ref 46].
 - **Required Approver Role:** All three members confirm the baseline; class list, parameters, and scientific validity remain data-dependent.
 
+**Software implementation note (2026-12-29, T-P2-SC-002).** Raster inference limits temporary arrays to batches of at most 65,536 pixels. The exploratory script selects dated products from the source manifests and requires the caller to attest to review of the current label source and terms with `--labels-verified`. These checks preserve the existing model and review requirements. No scientific method, shared contract or handoff has been approved by this change.
+
 ---
 
 ### `DEC-04`: Phenology Estimation Methodology
