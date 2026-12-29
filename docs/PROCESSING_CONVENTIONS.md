@@ -1,5 +1,7 @@
 # Proposed Satellite and Weather Processing Conventions
 
+> **Current collaboration policy (2026-12-29, DEC-15):** All three contributors may work anywhere in the repository on independent feature branches. [TEAM_WORKFLOW.md](TEAM_WORKFLOW.md) governs present-day branching and review. Earlier named assignments, sign-off requirements and sequential scheduling in dated records are historical, not permission gates. Technical dependencies, scientific evidence, data rights and institutional requirements remain unchanged.
+
 > **The project owner reports all-member approval to proceed with the work and reviews (2026-10-31).** The entries below remain candidate processing conventions; AOI-specific parameters and scientific choices require source inputs and evidence. No processing outputs or scientific results are implied. This document does not amend `docs/API_CONTRACTS.md`.
 
 ## Rishav satellite learning notes — source facts, not approved processing choices

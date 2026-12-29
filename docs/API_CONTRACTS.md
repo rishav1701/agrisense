@@ -2,7 +2,7 @@
 
 > **Status: PROVISIONAL — Contract amendment reported approved by all three team members on 2026-10-23. Phase 0 baseline approval and guide waiver are recorded in `docs/STATUS.md`; this does not approve new regional-profile fields or any proposed technical decision.**
 > **Contract Version:** `0.2.0-draft`  
-> **Implementation gate:** Do not implement dependent modules until the full Phase 0 sign-off is recorded. Future schema changes require approval from all three team members (see `docs/TEAM_WORKFLOW.md`).
+> **Implementation policy (DEC-15):** Any contributor may implement against these schemas or propose a change on a feature branch. Integrate schema changes only after compatibility/migration tests and one independent human peer review, per `docs/TEAM_WORKFLOW.md`. Real scientific outputs still require valid inputs and evidence.
 
 ---
 
@@ -119,6 +119,6 @@
 ## 4. Contract Versioning and Change Governance
 
 1. **Semantic versioning:** Contracts follow `MAJOR.MINOR.PATCH`. A breaking schema or meaning change increments MAJOR; backward-compatible optional additions increment MINOR; annotation-only changes increment PATCH.
-2. **Amendment protocol:** Document schema changes in this file. All three team members must approve dependent contract changes before implementation. Approval of this amendment does not constitute final guide or Phase 0 approval.
+2. **Amendment protocol:** Any contributor may propose and implement schema changes on a branch. Document version, affected producers/consumers, compatibility/migration and tests in this file/PR. One independent human peer review is required before integration; unanimous approval is not required. No software review constitutes scientific validation or institutional approval.
 3. **Synthetic fixtures:** Synthetic examples may be used only in explicitly labelled software tests. They must not be presented as scientific observations, model outputs, validation results, or project evidence.
 

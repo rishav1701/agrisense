@@ -1,5 +1,7 @@
 # Current Phase Progress and Remaining Work
 
+> **Current collaboration policy (2026-12-29, DEC-15):** All three contributors may work anywhere in the repository on independent feature branches. [TEAM_WORKFLOW.md](TEAM_WORKFLOW.md) governs present-day branching and review. Earlier named assignments, sign-off requirements and sequential scheduling in dated records are historical, not permission gates. Technical dependencies, scientific evidence, data rights and institutional requirements remain unchanged.
+
 > **Reviewed:** 2026-11-28
 > **Progress update:** 2026-11-28
 > **Phase assessment:** P1 foundation is substantially implemented but not formally closed. P2 module implementation and handoffs are actively in progress under the owner's parallel-work authorization. P3 integration has not started because P2 producer handoffs are incomplete.
@@ -32,7 +34,7 @@ The project has completed its P0 documentation baseline. It is currently in **P1
 
 ## Remaining work in the active P1/P2 phase, by member
 
-### Member A — Peter Livins (weather, water balance, geospatial)
+### Weather, water balance, geospatial workstream (historical checkpoint)
 
 #### `T-P1-DE-001` — GEE setup and live probe (Done)
 
@@ -58,7 +60,7 @@ The existing `src/models/water_balance.py` computes ETc only from caller-supplie
 
 Canal aggregation remains deferred under `DEC-13`; no boundary acquisition or aggregator work is in the selected pilot. Reopen only through the project's scope/decision process.
 
-### Member B — Rishav Raj (satellite, ML, scientific modelling)
+### Satellite, ML, scientific modelling workstream (historical checkpoint)
 
 1. **Complete `T-P2-DE-002` Sentinel-2 handoff:** resolve multi-tile coverage and the mixed-UTM date; agree a common analysis grid, cloud/shadow/SCL exclusions, resampling and temporal aggregation with Member A; inspect resulting per-pixel validity; then calculate the selected indices and provide reproducible manifests/provenance. The existing 18 products and diagnostics show partial coverage and substantial quality concerns; they are not a complete seasonal stack.
 2. **Complete `T-P2-DE-003` Sentinel-1 ingestion/handoff:** verify source/product semantics, units, acquisition metadata and coverage for the selected AOI/period; keep orbit/filter choices explicit and reviewed; produce the documented SAR package only after the shared grid/time conventions are settled. Modules and catalog/RTC discovery helpers exist, but no accepted Sentinel-1 handoff is documented.
@@ -67,11 +69,11 @@ Canal aggregation remains deferred under `DEC-13`; no boundary acquisition or ag
 5. **Advance `T-P2-SC-003` from generic candidates to calibrated estimates only with evidence:** identify source-backed local crop-stage references/calendar, use accepted time series, select/justify parameters, and validate estimates independently. Current code returns generic peaks/slopes and does not assign crop stages or confidence.
 6. **Keep `T-P2-SC-004` deferred:** no local independent stress reference or approved thresholds/method exist, and moisture-stress validation/advice are deferred by `DEC-14`. Do not emit confirmed stress or irrigation recommendations in this pilot.
 
-### Member C — Ashwanth C (application and integration)
+### Application and integration workstream (historical checkpoint)
 
 1. **Maintain P1/API and product-state behavior:** existing schemas, boundary docs, readiness/API and dashboard foundations are in place. Keep empty/loading/error/data-quality states accurate while no producer-backed product endpoint/handoff exists.
 2. **Finish `T-P2-AP-002` and `T-P2-AP-003` against accepted producer outputs:** connect the approved API/data handoffs to map layers, date filters, temporal charts and CSV exports; display units, provenance, coverage, uncertainty and limitations; complete the task's responsive and integration acceptance when real reviewed outputs are available. Current dashboard is a responsive foundation with AOI preview and local JSON import/export, not a data-connected scientific dashboard.
-3. **Coordinate—but do not unilaterally change—shared contracts:** any schema/API contract amendment still requires explicit unanimous member approval. No contract amendment is required merely to continue the documented software work.
+3. **Coordinate—but do not unilaterally change—shared contracts:** under DEC-15 any schema/API contract amendment requires compatibility checks and one independent peer review before integration. No contract amendment is required merely to continue the documented software work.
 4. **Own the P3 start gate:** `T-P3-IN-001` begins after all required P2 outputs and handoffs are accepted. It is not currently ready; no end-to-end producer-to-dashboard pipeline is documented.
 
 ## Cross-member gates and explicit exclusions
