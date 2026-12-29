@@ -39,6 +39,14 @@ To save the windows, choose a new directory and run `python -m scripts.build_jur
 
 Each window retains the study boundary, its own grid transform and shape, and independent Sentinel-1 and Sentinel-2 dates and masks. Dates without valid pixels remain in the arrays. Each variable's valid fraction uses all dates and all cells in the window, including those outside the boundary. The seasonal inventory uses only cells inside the boundary. This provisional assembly performs no resampling, interpolation, weather alignment or model inference. Grid and scientific acceptance remain open.
 
+### Reproducing the downloaded-grid weather cache (`T-P2-DE-006`)
+
+Run `python -m scripts.build_jurala_weather_cache` in the science environment from the repository root. It reads the configured boundary and the local acquisition manifest and daily GeoTIFFs in `data/cache/satellite-handoff/era5land/`. It reports source timestamps, missing dates and valid cell counts per variable without writing files or contacting Earth Engine.
+
+To save a stack, run `python -m scripts.build_jurala_weather_cache --cache-dir data/cache/jurala-weather` with a new directory. Load it with `src.data.cache.read_observation_cache("jurala-era5land-daily-v1", cache_dir="data/cache/jurala-weather")`. The original GeoTIFFs retain their source precision. The shared array format rounds values to float32, stores invalid cells as NaN and keeps independent boolean masks. A missing day has no row. A downloaded day with no valid observations retains its row. Valid fractions use all downloaded dates and the entire rectangular grid.
+
+The manifest separates the source projection and nominal pixel size from the downloaded grid transform and records the upstream resampling method. The cache uses the original UTC image timestamps and units. No spatial or temporal alignment with satellite observations, ET0 calculation or scientific acceptance is implied.
+
 ## Remaining evidence and coordination needed
 
 1. Member A review of the EPSG:32643/20 m satellite grid, S1 orbit/filter and ratio convention, ERA5 daily temporal convention and variable units, and the suitability of the SCL mask. No shared contract or scientific method is treated as approved by this checkpoint.
