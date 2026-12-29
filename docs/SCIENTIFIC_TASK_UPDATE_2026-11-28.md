@@ -29,6 +29,16 @@ After `python -m scripts.acquire_jurala_s2_stack` has written the acquisition ma
 
 The builder checks tile placement against the declared provisional EPSG:32643 grid at 20 m without resampling. It projects the configured boundary to that grid and includes pixels by center. Bands 1 and 2 are NDVI and EVI. Band 3 is 1 where both values are finite and the source flag is 1, or 0 for invalid observations inside the boundary. Both indices use -9999 for invalid observations. All three bands use -9999 outside the boundary. A date with zero valid pixels remains in the series. The output tags identify the UTC acquisition date, collection, acquisition manifest digest and boundary geometry digest. This step does not validate cloud screening or approve the grid.
 
+### Reproducing the windowed satellite stack (`T-P2-DE-005`)
+
+From the repository root, use the science environment and the daily products described above. Run `python -m scripts.build_jurala_seasonal_manifest --check-only` for the full seasonal inventory check, including weather. The stack builder itself needs only the configured boundary and the two satellite caches.
+
+Run `python -m scripts.build_jurala_satellite_stack` to check the satellite products and print valid pixel counts by variable and date without saving stacks. It reads 256 × 256 pixel windows by default and clips the last row and column of windows to the raster edges. It checks the two sensors against their acquisition manifests and each other before assembling the first window.
+
+To save the windows, choose a new directory and run `python -m scripts.build_jurala_satellite_stack --window-size 256 --cache-dir data/cache/jurala-satellite-windows`. The directory appears only after all windows and `index.json` have been written. The index lists each archive's stack ID, row and column offsets, height and width. Pass the ID and directory to `src.data.cache.read_observation_cache(stack_id, cache_dir=directory)` to load an individual window.
+
+Each window retains the study boundary, its own grid transform and shape, and independent Sentinel-1 and Sentinel-2 dates and masks. Dates without valid pixels remain in the arrays. Each variable's valid fraction uses all dates and all cells in the window, including those outside the boundary. The seasonal inventory uses only cells inside the boundary. This provisional assembly performs no resampling, interpolation, weather alignment or model inference. Grid and scientific acceptance remain open.
+
 ## Remaining evidence and coordination needed
 
 1. Member A review of the EPSG:32643/20 m satellite grid, S1 orbit/filter and ratio convention, ERA5 daily temporal convention and variable units, and the suitability of the SCL mask. No shared contract or scientific method is treated as approved by this checkpoint.
