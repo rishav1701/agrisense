@@ -11,6 +11,8 @@ Rishav Raj, Peter Livins and Ashwanth C may pick any available task. Claim a tem
 
 ### Rishav Raj’s current work — 2026-12-29
 
+**Claimed — `T-P2-AP-003`, satellite pixel export.** Rishav Raj is connecting cached satellite windows to the local temporal JSON importer on `feat/T-P2-AP-003-satellite-temporal-export`. Coordinate edits to `scripts/export_satellite_temporal_view.py`, `tests/dashboard/test_satellite_temporal_export.py` and `docs/USER_GUIDE.md` with Rishav. No frontend or API changes are planned.
+
 **Ready for review — `T-P5-SC-007`, spatial holdout metrics software.** Rishav Raj pushed [42891d1](https://github.com/rishav1701/agrisense/commit/42891d1620676b34116393e962d3b6763f5c7043) to `feat/T-P5-SC-007-spatial-holdout-metrics`. Coordinate edits to `src/evaluation/`, `tests/evaluation/test_metrics.py` and `docs/VALIDATION_REPORT.md` with Rishav until integration. No pilot scores were generated.
 
 **Integrated — `T-P3-IN-001`, offline observation handoff.** [Merge e14a5b6](https://github.com/rishav1701/agrisense/commit/e14a5b64319cec3e10be4f791f9d7a63eab09828) brought the preparation command, integration tests and reproduction notes into `integration/pilot`. The offline handoff is no longer an active claim.
@@ -324,6 +326,7 @@ Any contributor may proceed with software-only satellite-stage work in parallel 
 - **Status (2026-11-26):** Reviewed the dashboard copy against the configured pilot and readiness API, and corrected text that implied no pilot had been selected or that observations were already available. Responsive dashboard and API-backed readiness states are present. Interactive scientific layers remain blocked on reviewed producer outputs and handoffs; the current task is not fully accepted as a data-connected map dashboard.
 
 #### `T-P2-AP-003`: Temporal Analytics Charts & Tabular Export Module
+- **Claimed (2026-12-29, Rishav Raj).** Export the masked optical and radar history of a selected satellite grid cell from the local observation handoff. Verify compatibility with the existing dashboard importer, chart and CSV serializer. The handoff remains provisional.
 - **Objective:** Implement field analytics displaying available NDVI/EVI/SAR trajectories, estimated growth-stage transition markers, and downloadable CSV summary tables. Chart library and browser interaction patterns follow approved DEC-01 architecture.
 
 - **Relevant files (shared):** `frontend/`, `src/dashboard/`, `tests/dashboard/` (exact paths follow approved DEC-01 architecture)
