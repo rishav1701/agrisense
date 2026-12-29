@@ -11,7 +11,9 @@ Rishav Raj, Peter Livins and Ashwanth C may pick any available task. Claim a tem
 
 ### Rishav Raj’s current work — 2026-12-29
 
-**Ready for review — `T-P2-DE-005`, windowed satellite stack assembly.** Rishav Raj pushed [24414cc](https://github.com/rishav1701/agrisense/commit/24414ccdc2016a3fdb3241953e3313e599cd2357) to `feat/T-P2-DE-005-windowed-satellite-stack`. Coordinate overlapping edits to `scripts/build_jurala_satellite_stack.py`, `tests/data/test_jurala_satellite_stack.py` and the reproduction notes with Rishav until integration.
+**Claimed — `T-P2-DE-006`, weather cache on the downloaded grid.** Rishav Raj is preparing the local ERA5-Land time series on `feat/T-P2-DE-006-weather-grid-cache`. Coordinate edits to `scripts/build_jurala_weather_cache.py`, `tests/data/test_jurala_weather_cache.py` and the reproduction notes with Rishav. The acquisition scripts and shared contracts are outside this change.
+
+**Integrated — `T-P2-DE-005`, windowed satellite stack assembly.** [Merge 0c653e0](https://github.com/rishav1701/agrisense/commit/0c653e019483da5cedd36380f25c10dabfe9a654) brought the builder, tests and reproduction notes into `integration/pilot`. The windowed assembly work is no longer an active claim.
 
 **Integrated — `T-P4-DE-006`, seasonal cache integrity checks.** [Merge 65c7c77](https://github.com/rishav1701/agrisense/commit/65c7c7761c0bee234bf3fba8909c1c91332335ae) brought the offline checks and regression tests into `integration/pilot`. The cache check is no longer an active claim.
 
@@ -185,7 +187,7 @@ Any contributor may proceed with software-only satellite-stage work in parallel 
 - **Masking fix integrated into `integration/pilot` (2026-12-29, Rishav Raj).** The Jurala GRD mosaic transforms the study boundary into the raster CRS and rejects an empty footprint before replacing an output. Fresh and cached grid summaries distinguish AOI pixel centers from valid observations. Five regression tests passed. See [verification details](STATUS.md#42-sentinel-1-masking-fix--2026-12-29). Orbit and filtering decisions and scientific acceptance remain open.
 
 #### `T-P2-DE-005`: Satellite Feature and Time-Series Stack
-- **Windowed assembly ready for review (2026-12-29, Rishav Raj).** The implementation preserves each sensor's dates and masks on georeferenced windows. All 59 per-variable daily counts matched the provisional inventory. See [status section 45](STATUS.md) for cache checks and limitations. Grid and temporal convention acceptance remain open. Weather alignment and model fitting are separate work.
+- **Windowed assembly integrated (2026-12-29, Rishav Raj).** The implementation preserves each sensor's dates and masks on georeferenced windows. All 59 per-variable daily counts matched the provisional inventory. See [status section 45](STATUS.md) for cache checks and limitations. Grid and temporal convention acceptance remain open. Weather alignment and model fitting are separate work.
 - **Objective:** Prepare Sentinel-1 and Sentinel-2 features/time series on the approved grid and temporal convention, preserving modality provenance.
 
 - **Relevant files (shared):** `src/data/preprocessing.py` and satellite preprocessing tests
@@ -216,6 +218,7 @@ Any contributor may proceed with software-only satellite-stage work in parallel 
 - **Blockers:** ERA5-Land query/extraction and a daily gridded output require an approved study AOI/time interval, source-band mapping, and local-day/grid conventions. The pure ET0 calculation kernel is implemented and reference-tested; ingestion and product handoff remain open.
 
 #### `T-P2-DE-006`: ERA5-to-Satellite Assembly and Cache
+- **Claimed (2026-12-29, Rishav Raj).** Cache the provisional daily ERA5-Land products on their downloaded grid with source metadata, per-variable masks and UTC timestamps. Verify cache round trips. Alignment with the satellite grid remains pending.
 - **Objective:** Assemble the completed satellite package with ERA5-Land into approved `CON-03` and implement caching.
 
 - **Relevant files (shared):** `src/data/observation_assembly.py`, `src/data/cache.py`, assembly/cache tests.
