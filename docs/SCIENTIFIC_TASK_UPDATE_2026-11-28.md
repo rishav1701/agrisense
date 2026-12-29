@@ -47,6 +47,26 @@ To save a stack, run `python -m scripts.build_jurala_weather_cache --cache-dir d
 
 The manifest separates the source projection and nominal pixel size from the downloaded grid transform and records the upstream resampling method. The cache uses the original UTC image timestamps and units. No spatial or temporal alignment with satellite observations, ET0 calculation or scientific acceptance is implied.
 
+### Preparing both observation caches together (`T-P3-IN-001`)
+
+From the repository root, use the science environment and the three local acquisition caches described above. After the Sentinel-2 daily mosaics are available, run this command to build a fresh inventory in memory and check the observation stacks without writing files.
+
+```bash
+python -m scripts.prepare_jurala_handoff
+```
+
+The report distinguishes absent weather dates from downloaded days with no cells valid across all variables. It also lists optical and radar dates with no usable pixels. Gaps remain visible and do not trigger interpolation. Preparation stops if the grids, dates, variable sources, weather units or valid-pixel counts disagree with the inventory. The command checks input filenames, sizes and modification times before and after assembly. Keep inputs unchanged during the run because this check cannot detect edits that preserve both size and modification time.
+
+To save the results, choose a new directory. The default satellite window size is 256 pixels per side.
+
+```bash
+python -m scripts.prepare_jurala_handoff --cache-dir data/cache/jurala-handoff --window-size 256
+```
+
+The directory appears after both stacks pass the checks and all files are written. Use `summary.json` for coverage and the weather stack ID, `inventory.json` for the source grids and per-date counts, and `satellite/index.json` for the window IDs and positions. Pass each ID to `src.data.cache.read_observation_cache` with the corresponding `satellite/` or `weather/` subdirectory as `cache_dir`. The existing seasonal inventory is left untouched.
+
+These provisional inputs retain separate grids and time axes. The command stops before scientific alignment, model inference or dashboard delivery.
+
 ## Remaining evidence and coordination needed
 
 1. Member A review of the EPSG:32643/20 m satellite grid, S1 orbit/filter and ratio convention, ERA5 daily temporal convention and variable units, and the suitability of the SCL mask. No shared contract or scientific method is treated as approved by this checkpoint.
