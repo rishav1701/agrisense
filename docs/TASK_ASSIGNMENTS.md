@@ -11,7 +11,7 @@ Rishav Raj, Peter Livins and Ashwanth C may pick any available task. Claim a tem
 
 ### Rishav Raj’s current work — 2026-12-29
 
-**Claimed — `T-P6-AP-004`, dashboard browser checks.** Rishav Raj is testing the study-area and temporal analytics workflows on `feat/T-P6-AP-004-dashboard-browser-tests`. Coordinate edits to `frontend/e2e/`, the Playwright config, frontend package files, responsive styles and `docs/USER_GUIDE.md` with Rishav. Teammate changes in `App.tsx` stay separate.
+**Ready for review — `T-P6-AP-004`, dashboard browser checks.** Rishav Raj pushed [browser tests](https://github.com/rishav1701/agrisense/commit/7fe8369afc0b93b5f462f0d0414931e6f4d1fd39) and a [mobile layout fix](https://github.com/rishav1701/agrisense/commit/fd4a186ce52c35a428cb2fe37e96c8ff6d20d3a5) to `feat/T-P6-AP-004-dashboard-browser-tests`. Coordinate edits to `frontend/e2e/`, the Playwright config, frontend package files, `frontend/src/styles.css` and `docs/USER_GUIDE.md` with Rishav until integration. `App.tsx` is unchanged.
 
 **Integrated — `T-P6-AP-004`, clean-clone dashboard verification.** [Merge abf14b7](https://github.com/rishav1701/agrisense/commit/abf14b70081ce595f4a21c21e5771cd070d335fa) brought the smoke test and installation guide into `integration/pilot`.
 
@@ -431,7 +431,7 @@ Any contributor may proceed with software-only satellite-stage work in parallel 
 ### Phase P6: Documentation, Demonstration & Academic Presentation
 
 #### `T-P6-AP-004`: Final Dashboard Polishing & Demonstration Packaging
-- **Claimed (2026-12-29, Rishav Raj).** Exercise the built preview in a browser at desktop and mobile sizes, using synthetic software fixtures for study-area validation, temporal charts, filtering and CSV downloads.
+- **Browser checks ready for review (2026-12-29, Rishav Raj).** Desktop and mobile viewport checks passed in Chrome and Edge. Long temporal filenames and identifiers now wrap on narrow screens. See [status section 52](STATUS.md). Final product integration and scientific demonstration packaging remain open.
 - **Clean-clone smoke test integrated (2026-12-29, Rishav Raj).** The preview passed the local HTTP check in a fresh Windows clone using isolated Python dependencies and a clean frontend build. See [status section 51](STATUS.md). Final product integration and scientific demonstration packaging remain open.
 - **Objective:** Polish UI styling, optimize map rendering speed, package demonstration sample data, and verify clean-clone execution.
 
