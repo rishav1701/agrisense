@@ -11,14 +11,9 @@ Rishav Raj, Peter Livins and Ashwanth C may pick any available task. Claim a tem
 
 ### Rishav Raj’s current work — 2026-12-29
 
-Coordinate edits to the paths below with Rishav before starting overlapping work. Other tasks remain available. These entries track software changes only. Existing scientific and data handoff requirements still apply.
+**Claimed — `T-P2-DE-003`, Sentinel-1 study-area masking.** Rishav Raj is handling the Jurala mosaic coordinate conversion and regression tests on `fix/T-P2-DE-003-jurala-aoi-mask`. Coordinate overlapping edits to `scripts/acquire_jurala_s1_stack.py` and `tests/data/test_acquire_jurala_s1_stack.py` with Rishav.
 
-| Task | Scope and branch | Files affected |
-|---|---|---|
-| `T-P2-DE-006` | Cache validation on read and write, targeting `main` from `fix/T-P2-DE-006-cache-and-chart` | `src/data/cache.py`, `tests/data/test_cache.py` |
-| `T-P2-AP-003` | Large temporal chart handling, same fix branch and target | `frontend/src/dashboard/temporalAnalyticsData.mjs`, `frontend/src/dashboard/TemporalAnalytics.tsx`, `frontend/tests/temporalAnalytics.test.mjs` |
-| `T-P2-DE-005` | Per-date coverage and per-pixel valid observation counts on `rishav` | `src/data/preprocessing.py`, `tests/data/test_preprocessing.py` |
-| `T-P2-SC-002`, `T-P2-SC-003` | Batched prediction, input checks and phenology window optimization on `rishav` | `src/models/classifier.py`, `src/models/phenology.py`, `scripts/explore_jurala_crop_rf.py`, related tests under `tests/models/` |
+**Merged software work.** [PR #8](https://github.com/rishav1701/agrisense/pull/8) brought the [PR #7](https://github.com/rishav1701/agrisense/pull/7) cache and chart fixes (`T-P2-DE-006`, `T-P2-AP-003`), satellite coverage summaries (`T-P2-DE-005`), and classifier and phenology optimizations (`T-P2-SC-002`, `T-P2-SC-003`) into `main`. Those edits are no longer active claims. Scientific review and data handoffs remain open.
 
 ## 2. Shared paths
 
@@ -180,6 +175,7 @@ Any contributor may proceed with software-only satellite-stage work in parallel 
 - **Testing Requirements:** Unit tests on speckle filter logic and backscatter ratio calculations.
 - **Blockers:** Confirm radar orbit preference (ascending vs. descending).
 - **Status (2026-11-26):** Public Sentinel-1 RTC metadata discovery returned four items in the selected AOI/date interval. This is catalog availability only; no asset was extracted, multi-date orbit strategy selected, or SAR preprocessing/handoff completed.
+- **Claimed (2026-12-29, Rishav Raj):** The Jurala GRD mosaic passes a longitude/latitude boundary to a projected raster mask. Transform the boundary into the raster CRS before masking, reject an empty intersection before replacing a product, and test both paths with synthetic tiles. Keep AOI pixel counts separate from valid observation counts when reusing cached products. This task leaves orbit choice, filtering and real-data acceptance open.
 
 #### `T-P2-DE-005`: Satellite Feature and Time-Series Stack
 - **Objective:** Prepare Sentinel-1 and Sentinel-2 features/time series on the approved grid and temporal convention, preserving modality provenance.

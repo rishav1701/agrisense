@@ -413,3 +413,8 @@ See [`docs/WORK_STATUS.md`](WORK_STATUS.md), [`docs/AOI_DECISION.md`](AOI_DECISI
 - On `rishav`, `T-P2-DE-005` adds `summarize_observation_coverage(stack, variable_name, footprint=...)`. Each source keeps its own acquisition timestamps. The helper returns valid pixel counts and fractions at each timestamp and a raster of valid observation counts. It includes zero-coverage dates and never interpolates.
 - The default denominator is the full grid. An explicit boolean footprint restricts coverage to selected pixels. A count of -1 marks pixels outside that footprint, while zero marks selected pixels with no valid observations. Callers must check alignment of the footprint.
 - The combined branch passed 125 Python tests, 15 subtests, 14 dashboard tests and the production build. Synthetic software checks cover independent sensor times, missing values, zero-coverage dates, footprint exclusions and metadata mismatches. The common grid, source suitability and real-data handoff remain under review.
+
+## 41. Sentinel-1 mosaic issue identified — 2026-12-29
+
+- Rishav Raj claimed the `T-P2-DE-003` masking fix in [the shared backlog](TASK_ASSIGNMENTS.md). The current `_mosaic_tiles` path in `scripts/acquire_jurala_s1_stack.py` uses an EPSG:4326 geometry directly against a projected grid.
+- A read-only check used `config/study_area.geojson` and the grid metadata of `data/cache/satellite-handoff/sentinel1/products/2021-08-29.tif` (EPSG:32643). Rasterio's pixel-center mask selected zero cells with the original coordinates and 1,822,254 after transforming the geometry to the raster CRS. This checks the masking code only. It does not establish the validity of cached observations. No products were regenerated.
