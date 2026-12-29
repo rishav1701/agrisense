@@ -11,7 +11,9 @@ Rishav Raj, Peter Livins and Ashwanth C may pick any available task. Claim a tem
 
 ### Rishav Raj’s current work — 2026-12-29
 
-**Ready for review — `T-P2-SC-002`, georeferenced classifier export.** Rishav Raj pushed [bd22e40](https://github.com/rishav1701/agrisense/commit/bd22e4087f2ed565081112cd468eaac9fc478f89) to `feat/T-P2-SC-002-classification-geotiff`. Coordinate edits to `src/models/classification_export.py`, `tests/models/test_classification_export.py` and the reproduction notes with Rishav until integration. No pilot predictions were generated.
+**Claimed — `T-P6-AP-004`, clean-clone dashboard verification.** Rishav Raj is checking the local preview from an isolated installation on `feat/T-P6-AP-004-dashboard-smoke-test`. Coordinate edits to `scripts/check_dashboard.py`, `tests/dashboard/test_dashboard_smoke.py` and `docs/USER_GUIDE.md` with Rishav. No frontend or API changes are planned.
+
+**Integrated — `T-P2-SC-002`, georeferenced classifier export.** [Merge 5925529](https://github.com/rishav1701/agrisense/commit/59255290c2406d925384b9141ab40fa3b5e16a37) brought the adapter, tests and documentation into `integration/pilot`. This export is no longer an active claim.
 
 **Integrated — `T-P2-AP-003`, satellite pixel export.** [Merge b1bfa02](https://github.com/rishav1701/agrisense/commit/b1bfa0257587fbf14116f63cbff4c4650b1f6f62) brought the exporter, tests and user guide into `integration/pilot`. This export is no longer an active claim.
 
@@ -239,7 +241,7 @@ Any contributor may proceed with software-only satellite-stage work in parallel 
 #### Workstream 3: Scientific Modelling
 
 #### `T-P2-SC-002`: Random Forest Multi-Temporal Crop Classifier
-- **GeoTIFF export ready for review (2026-12-29, Rishav Raj).** The adapter writes class estimates and model-relative uncertainty on the declared input grid with `CON-03` and `CON-04` manifests. See [status section 50](STATUS.md) for synthetic checks. Production fitting, real inference and scientific validation remain open.
+- **GeoTIFF export integrated (2026-12-29, Rishav Raj).** The adapter writes class estimates and model-relative uncertainty on the declared input grid with `CON-03` and `CON-04` manifests. See [status section 50](STATUS.md) for synthetic checks. Production fitting, real inference and scientific validation remain open.
 - **Objective:** Implement the approved Random Forest configuration using sourced labels and seasonal features to generate crop maps on the declared analysis grid and uncertainty outputs.
 
 - **Relevant files (shared):** `src/models/classifier.py`, `tests/models/test_classifier.py`
@@ -427,6 +429,7 @@ Any contributor may proceed with software-only satellite-stage work in parallel 
 ### Phase P6: Documentation, Demonstration & Academic Presentation
 
 #### `T-P6-AP-004`: Final Dashboard Polishing & Demonstration Packaging
+- **Claimed (2026-12-29, Rishav Raj).** Verify the current preview with an isolated Python environment, a fresh frontend build and a local HTTP smoke test. Final scientific demonstration packaging remains separate.
 - **Objective:** Polish UI styling, optimize map rendering speed, package demonstration sample data, and verify clean-clone execution.
 
 - **Relevant files (shared):** `frontend/`, `src/api/`, `docs/USER_GUIDE.md` (React + TypeScript and FastAPI implementation selected under DEC-01).
