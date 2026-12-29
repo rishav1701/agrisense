@@ -50,6 +50,20 @@ The JSON object has these fields:
 
 Each series must include provenance and quality metadata. The importer preserves separate series scales and visible gaps; it does not interpolate missing values. Date filtering uses a half-open interval (start inclusive, end exclusive) and leaves the loaded product unchanged. CSV export includes the selected interval, timestamps, values, units, missing reasons, quality, method, provenance references, and limitations.
 
+### Preview one satellite pixel locally
+
+For a software check, you can export the daily optical and radar history of one grid cell from the provisional [Jurala observation handoff](SCIENTIFIC_TASK_UPDATE_2026-11-28.md). The handoff still needs scientific review. This preview does not represent a field average, crop prediction or growth-stage estimate.
+
+From the repository root in the science environment, point the exporter at the folder containing the satellite `index.json` and window archives. The example uses the center cell of the provisional 2,161 × 3,085 grid. The row and column are zero-based positions in the full grid, starting at the upper left.
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.export_satellite_temporal_view --satellite-dir data/cache/jurala-handoff/satellite --row 1080 --column 1542 --output data/outputs/jurala-pixel-preview.json
+```
+
+If you only have the daily satellite products, first run `python -m scripts.build_jurala_satellite_stack --cache-dir data/cache/jurala-satellite-windows` with a new directory and pass that directory to `--satellite-dir`. Choose a new output filename for every export. The exporter rejects cells outside the study boundary.
+
+Open **Temporal analytics**, select **Choose JSON** and load the exported file. Sentinel-2 supplies NDVI and EVI. Sentinel-1 supplies VV and VH in dB and their unitless linear VH/VV ratio. Each sensor retains its own acquisition dates. Midnight UTC labels the day of the mosaic and does not indicate the overpass time. A gap means the pixel's mask excluded that observation. The CSV retains the missing reason, units, source, cell position and provisional status.
+
 ## Current limits
 
 - No producer-backed product API or automated product ingestion is connected.
