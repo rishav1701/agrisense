@@ -1,5 +1,7 @@
 # AgriSense — Project Overview
 
+> **Current collaboration policy (2026-12-29, DEC-15):** All three contributors may work anywhere in the repository on independent feature branches. [TEAM_WORKFLOW.md](TEAM_WORKFLOW.md) governs present-day branching and review. Earlier named assignments, sign-off requirements and sequential scheduling in dated records are historical, not permission gates. Technical dependencies, scientific evidence, data rights and institutional requirements remain unchanged.
+
 > **Document Type:** Phase 0 — Architecture & Planning  
 > **Status:** Project-owner approved scope direction (multi-region India-first); all-member approval to proceed with remaining implementation is reported on 2026-10-31. Pilot AOI, source suitability, and scientific evidence gates remain open.
 > **Created:** 2026-10-23  

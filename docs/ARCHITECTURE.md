@@ -1,5 +1,7 @@
 # Architecture — AgriSense
 
+> **Current collaboration policy (2026-12-29, DEC-15):** All three contributors may work anywhere in the repository on independent feature branches. [TEAM_WORKFLOW.md](TEAM_WORKFLOW.md) governs present-day branching and review. Earlier named assignments, sign-off requirements and sequential scheduling in dated records are historical, not permission gates. Technical dependencies, scientific evidence, data rights and institutional requirements remain unchanged.
+
 > **Status:** The owner-selected application stack and all-member approval to proceed are reported complete (2026-10-31). Exact processing choices, shared-contract amendments, AOI selection, and evidence-dependent methods remain subject to their specific inputs and decision records.
 
 ## 1. Architecture Overview
@@ -61,7 +63,7 @@ AgriSense is a Python scientific backend with a separate, responsive browser das
 
 The project-owner-approved scope direction is India-first and multi-region. `DEC-14` records the bounded pilot as the TGRAC-published Priyadarshini Jurala command polygon for Kharif 2021, for crop-mapping feasibility only (see [`docs/DS09_AOI_AUDIT.md`](DS09_AOI_AUDIT.md)). Its service snapshot is not a legal cadastral certification; source reuse is limited to the stated noncommercial academic research context. Irrigation advice is deferred because independent local stress and outcome data are unavailable. Separate shared processing logic from versioned regional profiles. A profile references sourced AOI/boundary data, supported crops and seasons, crop-calendar references, CRS/grid choices, and applicable local scientific parameters. Shared modules must not embed state-specific defaults. Derived products identify their region/profile version, source provenance, and limitations. A profile does not make an unvalidated model transferable; each region and season requires appropriate evaluation.
 
-Regional profile fields that affect `CON-01`–`CON-09` require a proposed schema change and unanimous approval from all three members before implementation.
+Regional profile fields that affect `CON-01`–`CON-09` require a proposed schema change, compatibility tests and one independent human peer review before integration.
 
 Maintain an extensible crop catalogue independently from the model's supported class list. The initial classifier includes only classes with verified, traceable labels for its selected AOIs and seasons. Canal-command aggregation is conditional on a sourced command boundary and suitable estimates; otherwise omit/defer that layer. The owner-selected React + TypeScript and FastAPI direction has all-member approval to proceed reported on 2026-10-31; pilot data and scientific gates remain separate.
 
@@ -116,7 +118,7 @@ The profile wraps and references existing contract data; it does not add fields 
 | `CON-08` | References the approved water-balance method and required soil/initial-state inputs; missing required evidence makes the estimate unavailable. |
 | `CON-09` | References a command boundary only when its authority, provenance, geometry, terms, and scope are approved; it does not convert an administrative boundary into a command. |
 
-Any future field added to a shared contract requires a separate proposal, compatibility review, and unanimous member approval under the contract change process. This specification itself makes no contract amendment and creates no regional profile values.
+Any future field added to a shared contract requires a separate proposal, compatibility tests, and one independent human peer review before integration under DEC-15. This specification itself makes no contract amendment and creates no regional profile values.
 
 ### Option A: Streamlit Monolith *(Source-proposed option)*
 
@@ -150,7 +152,7 @@ Any future field added to a shared contract requires a separate proposal, compat
 
 ### 3.1 Data Acquisition & GEE Integration (M-DATA)
 
-**Owners:** Member B (satellite ingestion/features), Member A (weather ingestion, assembly/cache).
+**Shared workstream:** Any contributor may develop this module on a feature branch.
 
 **Responsibilities:**
 - GEE authentication and session management
@@ -168,7 +170,7 @@ Any future field added to a shared contract requires a separate proposal, compat
 
 ### 3.2 Crop Classification (M-CLASS)
 
-**Owner:** Member B
+**Shared workstream:** Any contributor may develop this module on a feature branch.
 
 **Responsibilities:**
 - Feature engineering from preprocessed observations (multi-temporal index stacks)
@@ -185,7 +187,7 @@ Any future field added to a shared contract requires a separate proposal, compat
 
 ### 3.3 Phenology & Growth Stage Estimation (M-PHENO)
 
-**Owner:** Member B
+**Shared workstream:** Any contributor may develop this module on a feature branch.
 
 **Responsibilities:**
 - Time-series smoothing (Savitzky-Golay or similar via SciPy)
@@ -200,7 +202,7 @@ Any future field added to a shared contract requires a separate proposal, compat
 
 ### 3.4 Stage-Aware Stress Detection (M-STRESS)
 
-**Owner:** Member B
+**Shared workstream:** Any contributor may develop this module on a feature branch.
 
 **Responsibilities:**
 - Candidate stage-conditioned interpretation of VCI and any specifically defined NDWI variant; thresholds require approval and validation
@@ -215,7 +217,7 @@ Any future field added to a shared contract requires a separate proposal, compat
 
 ### 3.5 Water-Balance Estimate (M-WATER)
 
-**Owner:** Member A (Peter); Member B (Rishav) reviews scientific assumptions.
+**Shared workstream:** Any contributor may develop this module on a feature branch.
 
 **Responsibilities:**
 - FAO-56 ETc = Kc × ET0 computation
@@ -231,7 +233,7 @@ Any future field added to a shared contract requires a separate proposal, compat
 
 ### 3.6 Canal Boundary Aggregation (M-CANAL)
 
-**Primary owner:** Member A (Peter). **Integration reviewer:** Member C (Ashwanth C).
+**Shared workstream:** Any contributor may develop this module on a feature branch.
 
 **Responsibilities:**
 - Load and validate canal command boundary shapefiles
@@ -245,7 +247,7 @@ Any future field added to a shared contract requires a separate proposal, compat
 
 ### 3.7 Dashboard & Application (M-DASH)
 
-**Owner:** Member C
+**Shared workstream:** Any contributor may develop this module on a feature branch.
 
 **Responsibilities:**
 - Responsive browser dashboard with adaptive phone, tablet, and desktop layouts
@@ -261,7 +263,7 @@ Any future field added to a shared contract requires a separate proposal, compat
 
 ### 3.8 Scientific Evaluation (M-EVAL)
 
-**Owner:** Member B (scientific metric definitions and analysis); Member A reviews data provenance and split design; Member C reviews integration. Independent validation evidence must be sourced and is not replaced by team review.
+**Shared workstream:** Any contributor may develop this module. Independent validation evidence must be sourced and is not replaced by team review.
 
 **Responsibilities:**
 - Classification metrics: accuracy, Kappa, F1, per-class precision/recall, confusion matrix
@@ -350,7 +352,7 @@ agrisense/
 │   └── app_config.yaml         # Application settings
 ├── src/
 │   ├── __init__.py
-│   ├── data/                   # Satellite files (Member B); auth/weather/assembly/cache (Member A)
+│   ├── data/                   # Satellite files; auth/weather/assembly/cache
 │   │   ├── __init__.py
 │   │   ├── gee_auth.py
 │   │   ├── copernicus_stac.py
@@ -359,32 +361,32 @@ agrisense/
 │   │   ├── era5land.py
 │   │   ├── preprocessing.py
 │   │   ├── observation_assembly.py
-│   │   └── cache.py (Member A owns cache; Member B owns preprocessing)
-│   ├── models/                 # CLASS/PHENO/STRESS (Member B); WATER (Member A)
+│   │   └── cache.py
+│   ├── models/                 # CLASS/PHENO/STRESS; WATER
 │   │   ├── __init__.py
 │   │   ├── classifier.py
 │   │   ├── phenology.py
 │   │   ├── stress.py
 │   │   └── water_balance.py
-│   ├── spatial/                # M-CANAL: Canal aggregation (Member A)
+│   ├── spatial/                # M-CANAL: Canal aggregation
 │   │   ├── __init__.py
 │   │   └── canal_aggregator.py
-│   ├── dashboard/              # M-DASH: Python-side dashboard integration (Member C)
+│   ├── dashboard/              # M-DASH: Python-side dashboard integration
 │   │   ├── __init__.py
 │   │   ├── pages/
 │   │   └── components/
-│   ├── contracts/              # Shared data classes / schemas (Member C coordinates)
+│   ├── contracts/              # Shared data classes / schemas
 │   │   ├── __init__.py
 │   │   └── schemas.py
-│   └── evaluation/             # M-EVAL: Metrics and validation (Member B)
+│   └── evaluation/             # M-EVAL: Metrics and validation
 │       ├── __init__.py
 │       └── metrics.py
 ├── tests/
-│   ├── data/                   # Tests for M-DATA (Member A)
-│   ├── models/                 # Tests for M-CLASS/PHENO/STRESS/WATER (Member B)
+│   ├── data/                   # Tests for M-DATA
+│   ├── models/                 # Tests for M-CLASS/PHENO/STRESS/WATER
 │   ├── spatial/                # Tests for M-CANAL
-│   ├── dashboard/              # API/UI integration checks (Member C)
-│   └── integration/            # Integration tests (Member C + all)
+│   ├── dashboard/              # API/UI integration checks
+│   └── integration/            # Integration tests
 ├── scripts/                    # Utility scripts
 ├── data/                       # Local data (gitignored)
 │   ├── cache/
@@ -434,10 +436,10 @@ Sequential dependencies:
 4. M-STRESS requires M-PHENO (growth stage determines threshold).
 5. M-WATER requires M-PHENO (Kc depends on stage) and meteorological data from M-DATA.
 6. M-CANAL requires M-WATER outputs and canal boundary data.
-7. Sequential stages use explicit reviewed handoffs; downstream modules wait for complete required inputs.
+7. Develop modules in parallel; actual real-data runs require compatible inputs and evidence.
 8. M-EVAL runs after all modules produce outputs.
 
-Approved work order: Member B completes satellite processing; Member A completes weather ingestion and final assembly; Member B completes scientific models; Member A completes water-balance/canal outputs; Member C completes dashboard/API after DEC-01 and API boundary approval. Each handoff is reviewed. Synthetic fixtures are for labeled software tests only.
+Integration order follows actual data dependencies, not named contributors: satellite and weather preparation feed observation assembly and scientific models; supported outputs feed the API/dashboard. Software work may run in parallel on independent feature branches. Synthetic fixtures are for labeled software tests only. See DEC-15 and TEAM_WORKFLOW.md.
 
 ## 11. Browser/API Boundary — `T-P1-SH-003`
 

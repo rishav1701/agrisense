@@ -1,5 +1,7 @@
 # AgriSense — Data Requirements Specification
 
+> **Current collaboration policy (2026-12-29, DEC-15):** All three contributors may work anywhere in the repository on independent feature branches. [TEAM_WORKFLOW.md](TEAM_WORKFLOW.md) governs present-day branching and review. Earlier named assignments, sign-off requirements and sequential scheduling in dated records are historical, not permission gates. Technical dependencies, scientific evidence, data rights and institutional requirements remain unchanged.
+
 > **Document ID:** AGRISENSE-DRS-001
 > **Version:** 0.1.0-draft
 > **Status:** DRAFT — Phase 0 (Project Bootstrap)

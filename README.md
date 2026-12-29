@@ -53,10 +53,10 @@ ERA5-Land (Met) ──────┘                                         �
 | [`docs/PROJECT_OVERVIEW.md`](docs/PROJECT_OVERVIEW.md) | Problem, objectives, scope, requirements |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | System architecture and module design |
 | [`docs/EXECUTION_PLAN.md`](docs/EXECUTION_PLAN.md) | Phased development roadmap (P0–P6) |
-| [`docs/TASK_ASSIGNMENTS.md`](docs/TASK_ASSIGNMENTS.md) | Three-member task allocation |
+| [`docs/TASK_ASSIGNMENTS.md`](docs/TASK_ASSIGNMENTS.md) | Shared task backlog and dependencies |
 | [`docs/DATA_REQUIREMENTS.md`](docs/DATA_REQUIREMENTS.md) | Dataset inventory and specifications |
 | [`docs/API_CONTRACTS.md`](docs/API_CONTRACTS.md) | Inter-module interface contracts |
-| [`docs/TEAM_WORKFLOW.md`](docs/TEAM_WORKFLOW.md) | Git, review, and collaboration process |
+| [`docs/TEAM_WORKFLOW.md`](docs/TEAM_WORKFLOW.md) | Independent branches, integration and lightweight review |
 | [`docs/DECISIONS.md`](docs/DECISIONS.md) | Architecture decision log |
 | [`docs/DS09_AOI_AUDIT.md`](docs/DS09_AOI_AUDIT.md) | TGRAC command-area and ground-truth evidence audit; AOI remains unselected |
 | [`docs/GATE_REMEDIATION.md`](docs/GATE_REMEDIATION.md) | Gate-by-gate closure evidence, safe next actions, and presentation-safe scope |
@@ -109,10 +109,14 @@ Open [http://127.0.0.1:8000](http://127.0.0.1:8000). To demonstrate the supporte
 
 For frontend hot reload during development, run `npm run dev` from `frontend` and start the API in a second terminal with the command above. Vite proxies `/api` requests to the local API.
 
+## Collaboration (DEC-15)
+
+All three contributors can pick any available task and work across the codebase on separate feature branches. Use `integration/pilot` to combine and test completed pieces, then merge the tested integration branch to `main` at a milestone. Routine changes do not wait for member approvals; shared contract or scientific-method changes and final integration need one independent human review plus evidence. See the [team workflow](docs/TEAM_WORKFLOW.md) and [shared task backlog](docs/TASK_ASSIGNMENTS.md). No existing feature branch or contribution is discarded.
+
 ## Finding Your Tasks
 
 1. Check `docs/STATUS.md` for the current phase.
-2. Find your assignments in `docs/TASK_ASSIGNMENTS.md`.
+2. Choose or claim an available task in `docs/TASK_ASSIGNMENTS.md`; coordinate using the branch or PR.
 3. Read the relevant contracts in `docs/API_CONTRACTS.md`.
 4. Follow the workflow in `docs/TEAM_WORKFLOW.md`.
 
