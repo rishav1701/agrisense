@@ -22,6 +22,9 @@ FloatArray = NDArray[np.float32]
 BoolArray = NDArray[np.bool_]
 IntArray = NDArray[np.int32]
 
+# Bound temporary feature, probability, and entropy arrays independently of grid size.
+_BATCH_PIXELS = 65_536
+
 
 class ProbabilisticClassifier(Protocol):
     """Minimal estimator interface required by this adapter."""
@@ -142,6 +145,22 @@ def create_random_forest(
     )
 
 
+def _class_order(
+    estimator: ProbabilisticClassifier, class_map: tuple[ClassDefinition, ...]
+) -> IntArray:
+    """Check the probability column mapping before narrowing IDs to int32."""
+    classes = np.asarray(estimator.classes_)
+    if (
+        classes.shape != (len(class_map),)
+        or not np.issubdtype(classes.dtype, np.integer)
+        or set(classes.tolist()) != {item.class_id for item in class_map}
+        or np.any(classes < 0)
+        or np.any(classes > np.iinfo(np.int32).max)
+    ):
+        raise ValueError("estimator classes must match the int32 model class_map")
+    return classes.astype(np.int32, copy=False)
+
+
 def fit_crop_classifier(
     *,
     estimator: ProbabilisticClassifier,
@@ -194,7 +213,9 @@ def fit_crop_classifier(
         value = getattr(training_context, name)
         if not isinstance(value, str) or not value.strip():
             raise ValueError(f"training context requires {name}")
-    if not class_map or not all(isinstance(item, ClassDefinition) for item in class_map):
+    if not class_map or not all(
+        isinstance(item, ClassDefinition) for item in class_map
+    ):
         raise ValueError("class_map must contain supported verified classes")
     if (
         len(feature_names) == 0
@@ -221,21 +242,20 @@ def fit_crop_classifier(
         raise ValueError("features, labels, groups, and partitions must align")
     if not np.all(np.isfinite(x)):
         raise ValueError("training samples must not contain non-finite features")
-    if any(
-        item is None
-        or str(item).strip() == ""
-        or (isinstance(item, (float, np.floating)) and not np.isfinite(item))
-        for item in groups
-    ):
-        raise ValueError("every sample requires a spatial group")
     if set(split.tolist()) != {"train", "validation", "test"}:
         raise ValueError("partitions must include train, validation, and test")
-    if np.any(y < 0):
-        raise ValueError("class IDs must be non-negative")
+    if np.any(y < 0) or np.any(y > np.iinfo(np.int32).max):
+        raise ValueError("class IDs must be non-negative and fit in int32")
 
     group_partitions: dict[str, str] = {}
     for group, partition in zip(groups, split, strict=True):
-        group_key = str(group)
+        group_key = str(group).strip()
+        if (
+            group is None
+            or not group_key
+            or (isinstance(group, (float, np.floating)) and not np.isfinite(group))
+        ):
+            raise ValueError("every sample requires a spatial group")
         partition_key = str(partition)
         previous = group_partitions.setdefault(group_key, partition_key)
         if previous != partition_key:
@@ -253,17 +273,43 @@ def fit_crop_classifier(
     if any(item.label_source_reference not in label_source_ids for item in class_map):
         raise ValueError("each class must reference a declared label source")
     train = split == "train"
-    training_ids = set(int(value) for value in np.unique(y[train]))
+    train_labels = y[train]
+    training_ids = set(np.unique(train_labels).tolist())
     if not training_ids or training_ids != class_ids:
-        raise ValueError("class_map must exactly match classes present in training data")
-    if set(int(value) for value in np.unique(y)) - class_ids:
+        raise ValueError(
+            "class_map must exactly match classes present in training data"
+        )
+    if set(np.unique(y[~train]).tolist()) - class_ids:
         raise ValueError("labels contain class IDs absent from class_map")
 
-    estimator.fit(x[train], y[train])
-    estimator_classes = tuple(int(value) for value in estimator.classes_)
-    if set(estimator_classes) != class_ids:
-        raise ValueError("fitted estimator classes do not match the declared class_map")
+    estimator.fit(x[train], train_labels)
+    _class_order(estimator, class_map)
     return FittedCropClassifier(estimator, class_map, feature_names, training_context)
+
+
+def _predict_batch(
+    estimator: ProbabilisticClassifier,
+    samples: NDArray[np.number],
+    class_order: IntArray,
+) -> tuple[IntArray, NDArray[np.float64], NDArray[np.float64]]:
+    """Validate one batch and compute predictions without modifying estimator output."""
+    probabilities = np.asarray(estimator.predict_proba(samples), dtype=np.float64)
+    if probabilities.shape != (len(samples), len(class_order)):
+        raise ValueError("predict_proba returned an incompatible shape")
+    if (
+        not np.all(np.isfinite(probabilities))
+        or np.any(probabilities < 0)
+        or np.any(probabilities > 1)
+        or not np.allclose(probabilities.sum(axis=1), 1.0, rtol=1e-5, atol=1e-7)
+    ):
+        raise ValueError("predict_proba must return finite normalized probabilities")
+    winners = np.argmax(probabilities, axis=1)
+    maximum = probabilities[np.arange(len(samples)), winners]
+    # A zero-probability class contributes zero to entropy.
+    terms = np.zeros_like(probabilities)
+    np.log(probabilities, out=terms, where=probabilities > 0)
+    terms *= probabilities
+    return class_order[winners], maximum, -terms.sum(axis=1)
 
 
 def predict_crop_raster(
@@ -303,36 +349,31 @@ def predict_crop_raster(
         raise ValueError("features must be real numeric values")
     if feature_names != model.feature_names or len(feature_names) != values.shape[2]:
         raise ValueError("inference feature names/order must match the fitted model")
-    effective_mask = mask & np.all(np.isfinite(values), axis=2)
-    rows, columns, feature_count = values.shape
-    classes = tuple(int(value) for value in model.estimator.classes_)
-    expected_classes = {item.class_id for item in model.class_map}
-    if set(classes) != expected_classes:
-        raise ValueError("estimator classes do not match the model class_map")
+    rows, columns = mask.shape
+    class_order = _class_order(model.estimator, model.class_map)
+    effective_mask = mask.copy()
     class_raster = np.full((rows, columns), -1, dtype=np.int32)
     max_probability = np.full((rows, columns), np.nan, dtype=np.float32)
     entropy = np.full((rows, columns), np.nan, dtype=np.float32)
-    if np.any(effective_mask):
-        samples = values[effective_mask].reshape(-1, feature_count)
-        probabilities = np.asarray(model.estimator.predict_proba(samples), dtype=np.float64)
-        if probabilities.shape != (samples.shape[0], len(classes)):
-            raise ValueError("predict_proba returned an incompatible shape")
-        if (
-            not np.all(np.isfinite(probabilities))
-            or np.any(probabilities < 0)
-            or not np.allclose(probabilities.sum(axis=1), 1.0, rtol=1e-5, atol=1e-7)
-        ):
-            raise ValueError("predict_proba must return finite normalized probabilities")
-        class_order = np.asarray(classes, dtype=np.int32)
-        predictions = class_order[np.argmax(probabilities, axis=1)]
-        max_probability[effective_mask] = np.max(probabilities, axis=1).astype(np.float32)
-        safe_probabilities = np.where(probabilities > 0, probabilities, 1.0)
-        pixel_entropy = -np.sum(
-            np.where(probabilities > 0, probabilities * np.log(safe_probabilities), 0.0),
-            axis=1,
-        )
-        entropy[effective_mask] = pixel_entropy.astype(np.float32)
-        class_raster[effective_mask] = predictions
+    # Use basic slices so even non-contiguous inputs need no full-grid reshape.
+    height = max(1, _BATCH_PIXELS // columns)
+    for row in range(0, rows, height):
+        for col in range(0, columns, _BATCH_PIXELS):
+            window = np.s_[row : row + height, col : col + _BATCH_PIXELS]
+            valid = effective_mask[window]
+            if not valid.any():
+                continue
+            tile = values[window]
+            valid &= np.isfinite(tile).all(axis=2)
+            if not valid.any():
+                continue
+            samples = tile.reshape(-1, values.shape[2]) if valid.all() else tile[valid]
+            ids, maximum, uncertainty = _predict_batch(
+                model.estimator, samples, class_order
+            )
+            class_raster[window][valid] = ids
+            max_probability[window][valid] = maximum
+            entropy[window][valid] = uncertainty
 
     return CropClassifierPrediction(
         class_ids=class_raster,

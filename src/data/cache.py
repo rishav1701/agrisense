@@ -7,6 +7,7 @@ import os
 import re
 import tempfile
 from pathlib import Path
+from zipfile import BadZipFile
 
 import numpy as np
 
@@ -22,6 +23,42 @@ def _cache_path(stack_id: str, cache_dir: Path) -> Path:
         raise ValueError("stack_id must contain 1-128 safe ASCII identifier characters")
     digest = hashlib.sha256(stack_id.encode("utf-8")).hexdigest()
     return cache_dir / f"{digest}.npz"
+
+
+def _expected_shapes(
+    manifest: ObservationStackManifest,
+) -> dict[str, tuple[int, int, int]]:
+    """Resolve each raster's time axis independently against the common grid."""
+    if manifest.grid_shape is None:
+        raise ValueError("a raster cache requires a declared grid_shape")
+    lengths = {source.source_id: len(source.timestamps) for source in manifest.sources}
+    if len(lengths) != len(manifest.sources):
+        raise ValueError("duplicate source IDs in cache manifest")
+    shapes = {}
+    for variable in manifest.variables:
+        if variable.name in shapes:
+            raise ValueError("duplicate variable names in cache manifest")
+        count = lengths.get(variable.source_reference)
+        if not count:
+            raise ValueError(f"missing source timeline for {variable.name!r}")
+        shapes[variable.name] = (count, *manifest.grid_shape)
+    return shapes
+
+
+def _validate_arrays(
+    name: str, values: np.ndarray, mask: np.ndarray, expected: tuple[int, int, int]
+) -> None:
+    """Apply identical grid, timeline and dtype checks on reads and writes."""
+    if values.shape != expected or mask.shape != expected:
+        raise ValueError(
+            f"cache shape mismatch for {name!r}: expected {expected}, got {values.shape} and {mask.shape}"
+        )
+    if (
+        mask.dtype != np.bool_
+        or not np.issubdtype(values.dtype, np.number)
+        or np.iscomplexobj(values)
+    ):
+        raise ValueError(f"invalid values or boolean mask for {name!r}")
 
 
 def write_observation_cache(
@@ -43,7 +80,7 @@ def write_observation_cache(
         Path to the cache archive.
 
     Raises:
-        ValueError: If values and masks do not cover the same variables.
+        ValueError: If values or masks disagree with the manifest or have invalid types.
     """
     cache_root = Path(cache_dir)
     cache_root.mkdir(parents=True, exist_ok=True)
@@ -51,27 +88,22 @@ def write_observation_cache(
     variable_names = tuple(stack.variables)
     if not variable_names or set(variable_names) != set(stack.validity_masks):
         raise ValueError("stack values and masks must contain the same variables")
-    if set(variable_names) != {item.name for item in stack.manifest.variables}:
+    shapes = _expected_shapes(stack.manifest)
+    if set(variable_names) != set(shapes):
         raise ValueError("stack arrays must match manifest variable names")
 
     arrays: dict[str, np.ndarray] = {
         "__manifest_json__": np.asarray(stack.manifest.to_json()),
     }
-    for index, name in enumerate(item.name for item in stack.manifest.variables):
+    for index, (name, expected) in enumerate(shapes.items()):
         values = np.asarray(stack.variables[name])
         mask = np.asarray(stack.validity_masks[name])
-        if (
-            values.shape != mask.shape
-            or mask.dtype != np.bool_
-            or not np.issubdtype(values.dtype, np.number)
-            or np.iscomplexobj(values)
-        ):
-            raise ValueError(f"invalid values or boolean mask for {name!r}")
+        _validate_arrays(name, values, mask, expected)
         arrays[f"values_{index}"] = values
         arrays[f"mask_{index}"] = mask
 
     descriptor, temporary_name = tempfile.mkstemp(
-        prefix=f".{target.stem}.", suffix=".tmp", dir=cache_root
+        prefix=".stack-", suffix=".tmp", dir=cache_root
     )
     try:
         with os.fdopen(descriptor, "wb") as stream:
@@ -114,23 +146,15 @@ def read_observation_cache(
             )
             if manifest.stack_id != stack_id:
                 raise ValueError("cache manifest stack_id does not match request")
-            names = [item.name for item in manifest.variables]
-            values = {
-                name: np.asarray(archive[f"values_{index}"]).copy()
-                for index, name in enumerate(names)
-            }
-            masks = {
-                name: np.asarray(archive[f"mask_{index}"]).copy()
-                for index, name in enumerate(names)
-            }
-    except (KeyError, OSError, ValueError) as exc:
-        raise ValueError(f"invalid observation cache archive: {path.name}") from exc
-
-    fractions: dict[str, float] = {}
-    for name in names:
-        if values[name].shape != masks[name].shape or masks[name].dtype != np.bool_:
-            raise ValueError(f"cached data/mask mismatch for {name!r}")
-        if values[name].ndim != 3:
-            raise ValueError(f"cached variable {name!r} is not time-row-column data")
-        fractions[name] = float(np.mean(masks[name]))
+            shapes = _expected_shapes(manifest)
+            values, masks, fractions = {}, {}, {}
+            for index, (name, expected) in enumerate(shapes.items()):
+                values[name] = archive[f"values_{index}"]
+                masks[name] = archive[f"mask_{index}"]
+                _validate_arrays(name, values[name], masks[name], expected)
+                fractions[name] = float(np.mean(masks[name]))
+    except (BadZipFile, EOFError, KeyError, OSError, ValueError) as exc:
+        raise ValueError(
+            f"invalid observation cache archive: {path.name}: {exc}"
+        ) from exc
     return SatelliteFeatureStack(values, masks, fractions, manifest)

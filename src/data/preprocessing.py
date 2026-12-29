@@ -51,6 +51,104 @@ class SatelliteFeatureStack:
     manifest: ObservationStackManifest
 
 
+@dataclass(frozen=True)
+class ObservationCoverage:
+    """Software quality summary for one variable on its original time axis.
+
+    Counts are per acquisition timestamp. Outside the selected footprint the
+    pixel count is -1, distinct from zero valid observations inside it.
+    """
+
+    variable_name: str
+    source_id: str
+    timestamps: tuple[str, ...]
+    footprint_pixels: int
+    valid_pixels: NDArray[np.int64]
+    valid_fraction: NDArray[np.float64]
+    observations_per_pixel: NDArray[np.int64]
+
+
+def summarize_observation_coverage(
+    stack: SatelliteFeatureStack,
+    variable_name: str,
+    *,
+    footprint: BoolArray | None = None,
+) -> ObservationCoverage:
+    """Count available observations without resampling or combining sensors.
+
+    Args:
+        stack: Assembled or cached stack with source-specific validity masks.
+        variable_name: Manifest variable whose acquisition support to summarize.
+        footprint: Optional boolean selection on the declared grid. The default
+            denominator is the entire grid, including unsampled pixels. Supply
+            an aligned AOI mask explicitly for AOI-specific fractions.
+
+    Returns:
+        Valid pixel counts and fractions per timestamp, including zero-coverage
+        dates, and the number of finite, valid observations for each pixel.
+
+    Raises:
+        ValueError: If the variable, timeline, grid or selection is inconsistent.
+    """
+    manifest = stack.manifest
+    variables = [item for item in manifest.variables if item.name == variable_name]
+    if (
+        len(variables) != 1
+        or variable_name not in stack.variables
+        or variable_name not in stack.validity_masks
+    ):
+        raise ValueError("expected one declared variable with values and a mask")
+    source_id = variables[0].source_reference
+    sources = [item for item in manifest.sources if item.source_id == source_id]
+    if len(sources) != 1 or not sources[0].timestamps or manifest.grid_shape is None:
+        raise ValueError("expected a unique source timeline and declared grid")
+    timestamps = tuple(sources[0].timestamps)
+    shape = manifest.grid_shape
+    values = stack.variables[variable_name]
+    mask = stack.validity_masks[variable_name]
+    if (
+        values.shape != (len(timestamps), *shape)
+        or mask.shape != values.shape
+        or mask.dtype != np.bool_
+    ):
+        raise ValueError("variable and mask must match the source timeline and grid")
+
+    pixels = shape[0] * shape[1]
+    if footprint is not None:
+        if (
+            not isinstance(footprint, np.ndarray)
+            or footprint.dtype != np.bool_
+            or footprint.shape != shape
+        ):
+            raise ValueError("footprint must be a boolean array matching the grid")
+        pixels = int(np.count_nonzero(footprint))
+        if pixels == 0:
+            raise ValueError("footprint must select at least one pixel")
+
+    # Reuse a single spatial buffer regardless of the number of dates.
+    valid = np.empty(shape, dtype=bool)
+    by_pixel = np.zeros(shape, dtype=np.int64)
+    by_time = np.empty(len(timestamps), dtype=np.int64)
+    for index in range(len(timestamps)):
+        np.isfinite(values[index], out=valid)
+        valid &= mask[index]
+        if footprint is not None:
+            valid &= footprint
+        by_time[index] = np.count_nonzero(valid)
+        by_pixel += valid
+    if footprint is not None:
+        by_pixel[~footprint] = -1
+    return ObservationCoverage(
+        variable_name=variable_name,
+        source_id=source_id,
+        timestamps=timestamps,
+        footprint_pixels=pixels,
+        valid_pixels=by_time,
+        valid_fraction=by_time / pixels,
+        observations_per_pixel=by_pixel,
+    )
+
+
 def _utc_key(value: str) -> datetime:
     """Parse a contract-compatible date or UTC timestamp for interval checks."""
     try:
@@ -122,13 +220,14 @@ def assemble_satellite_stack(
     for item in variables:
         if item.source_id not in source_map:
             raise ValueError(f"unknown source_id: {item.source_id}")
-        referenced_sources.add(item.source_id)
         if item.metadata.source_reference != item.source_id:
             raise ValueError("variable source_reference must match its source_id")
         values = np.asarray(item.values)
         mask = item.validity_mask
         if values.ndim != 3 or any(size == 0 for size in values.shape):
-            raise ValueError("each variable must have non-empty (time, row, column) data")
+            raise ValueError(
+                "each variable must have non-empty (time, row, column) data"
+            )
         if not np.issubdtype(values.dtype, np.number) or np.iscomplexobj(values):
             raise ValueError("variable values must be real numeric arrays")
         if not isinstance(mask, np.ndarray) or mask.dtype != np.bool_:
@@ -143,15 +242,27 @@ def assemble_satellite_stack(
             raise ValueError("timestamps count must match the variable time axis")
         if tuple(item.timestamps) != tuple(source_map[item.source_id].timestamps):
             raise ValueError("timestamps must match the referenced source metadata")
-        parsed_times = [_utc_key(timestamp) for timestamp in item.timestamps]
-        if parsed_times != sorted(parsed_times) or len(set(parsed_times)) != len(parsed_times):
-            raise ValueError("timestamps must be unique and sorted chronologically")
-        if any(timestamp < start or timestamp >= end for timestamp in parsed_times):
-            raise ValueError("timestamps must fall within the requested interval")
+        # Variables sharing a source must match its timestamps above. Validate
+        # that common timeline only once, without sorting or building a set.
+        if item.source_id not in referenced_sources:
+            previous = None
+            for timestamp in item.timestamps:
+                current = _utc_key(timestamp)
+                if previous is not None and current <= previous:
+                    raise ValueError(
+                        "timestamps must be unique and sorted chronologically"
+                    )
+                if not start <= current < end:
+                    raise ValueError(
+                        "timestamps must fall within the requested interval"
+                    )
+                previous = current
+            referenced_sources.add(item.source_id)
 
         with np.errstate(over="ignore", invalid="ignore"):
             copied = values.astype(np.float32, copy=True)
-        effective_mask = mask.copy() & np.isfinite(copied)
+        effective_mask = np.isfinite(copied)
+        effective_mask &= mask
         copied[~effective_mask] = np.nan
         output_values[item.metadata.name] = copied
         output_masks[item.metadata.name] = effective_mask
