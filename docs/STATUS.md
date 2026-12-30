@@ -514,3 +514,8 @@ See [`docs/WORK_STATUS.md`](WORK_STATUS.md), [`docs/AOI_DECISION.md`](AOI_DECISI
 - Hardened the browser's readiness handling: the UI now distinguishes loading, API-offline, readiness-unavailable, and reported software-capability states. A failed or malformed readiness response no longer leaves source rows displaying "Checking API" indefinitely.
 - This changes only application status presentation. It does not imply that providers or observations are connected, and producer-backed map/chart integration remains dependent on compatible producer handoffs.
 - Original branch verification (2026-11-28): Python suite passes (101 tests and 12 subtests); frontend suite passes (12 tests); TypeScript/Vite production build succeeds; Ruff and `git diff --check` pass.
+
+## 55. Earlier weather acquisition work integrated — 2026-12-30
+
+- Preserved the December 13 branch's native-grid ERA5-Land JSON acquisition helper and mocked tests, GEE guide, and source daily-aggregation clarification. The optional JSON path is separate from the existing GeoTIFF-based offline handoff, and no live acquisition or ET0 computation was run for this merge.
+- The older milestone/ownership wording is superseded by DEC-15 and the more recent checkpoints, retained in Git history. No later status or governance rules were reverted.
