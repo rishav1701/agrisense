@@ -18,6 +18,7 @@ import rasterio
 import requests
 from rasterio.features import geometry_mask
 from rasterio.merge import merge
+from rasterio.warp import transform_geom
 
 from src.data.sentinel_stac_assets import load_aoi_geometry
 
@@ -31,6 +32,7 @@ TARGET_SCALE_M = 20
 ORBIT_PASS = "DESCENDING"
 RELATIVE_ORBIT = 165
 BANDS = ("VV_dB", "VH_dB", "VH_VV_linear_ratio", "valid_observation_mask")
+NODATA = -9999
 
 
 def _projected_bounds(aoi: Any) -> tuple[float, float, float, float]:
@@ -84,29 +86,81 @@ def _download(url: str, path: Path) -> int:
     raise RuntimeError("unreachable retry state")
 
 
+def _mask_and_grid(
+    aoi_geometry: dict[str, object],
+    crs: rasterio.crs.CRS | None,
+    transform: rasterio.Affine,
+    observation_mask: np.ndarray,
+    nodata: float | None,
+) -> tuple[np.ndarray, dict[str, Any]]:
+    """Rasterize the longitude/latitude AOI on the actual grid and count support."""
+    if crs is None:
+        raise ValueError("Sentinel-1 raster requires a CRS for AOI masking")
+    projected = transform_geom("EPSG:4326", crs, aoi_geometry)
+    inside = geometry_mask(
+        [projected],
+        out_shape=observation_mask.shape,
+        transform=transform,
+        invert=True,
+        all_touched=False,
+    )
+    aoi_pixels = int(np.count_nonzero(inside))
+    if not aoi_pixels:
+        raise ValueError(
+            "No Sentinel-1 pixel centers inside the AOI; check CRS and bounds"
+        )
+
+    # A date with no valid observations can still have a nonempty AOI.
+    valid = inside & np.isfinite(observation_mask) & (observation_mask > 0)
+    if nodata is not None:
+        valid &= observation_mask != nodata
+    return inside, {
+        "crs": crs.to_string(),
+        "transform": list(transform)[:6],
+        "shape": list(inside.shape),
+        "aoi_center_pixels": aoi_pixels,
+        "valid_pixels": int(np.count_nonzero(valid)),
+    }
+
+
+def _cached_grid(product_path: Path, aoi_geometry: dict[str, object]) -> dict[str, Any]:
+    """Use the same geometric denominator for cached and freshly mosaicked dates."""
+    with rasterio.open(product_path) as product:
+        if product.count != len(BANDS):
+            raise ValueError(f"Expected four Sentinel-1 bands in {product_path}")
+        _, grid = _mask_and_grid(
+            aoi_geometry,
+            product.crs,
+            product.transform,
+            product.read(4, masked=True).filled(0),
+            product.nodata,
+        )
+    return grid
+
+
 def _mosaic_tiles(
     tile_paths: list[Path], output_path: Path, aoi_geometry: dict[str, object]
 ) -> dict[str, Any]:
     """Mosaic quadrants and set cells outside the AOI to nodata."""
+    if not tile_paths:
+        raise ValueError("At least one Sentinel-1 tile is required")
     with ExitStack() as stack:
         datasets = [stack.enter_context(rasterio.open(path)) for path in tile_paths]
         crs = datasets[0].crs
+        if crs is None or any(tile.crs != crs for tile in datasets):
+            raise ValueError("Sentinel-1 tiles must share a declared CRS")
+        if any(tile.count != len(BANDS) for tile in datasets):
+            raise ValueError("Expected four bands per Sentinel-1 tile")
         # The first quadrant defines the output pixel spacing.
         resolution = (datasets[0].res[0], datasets[0].res[1])
         arrays, transform = merge(
             datasets,
             bounds=None,
             res=resolution,
-            nodata=-9999,
+            nodata=NODATA,
         )
-        inside = geometry_mask(
-            [aoi_geometry],
-            out_shape=(arrays.shape[1], arrays.shape[2]),
-            transform=transform,
-            invert=True,
-            all_touched=False,
-        )
-        arrays[:, ~inside] = -9999
+        inside, grid = _mask_and_grid(aoi_geometry, crs, transform, arrays[3], NODATA)
+        arrays[:, ~inside] = NODATA
         profile = {
             "driver": "GTiff",
             "height": arrays.shape[1],
@@ -115,7 +169,7 @@ def _mosaic_tiles(
             "dtype": arrays.dtype,
             "crs": crs,
             "transform": transform,
-            "nodata": -9999,
+            "nodata": NODATA,
             "compress": "deflate",
             "predictor": 3,
         }
@@ -131,12 +185,7 @@ def _mosaic_tiles(
                 ratio_definition="10**((VH_dB - VV_dB)/10)",
             )
         os.replace(temporary, output_path)
-        return {
-            "crs": crs.to_string() if crs else None,
-            "transform": list(transform)[:6],
-            "shape": [arrays.shape[1], arrays.shape[2]],
-            "aoi_center_pixels": int(np.count_nonzero(inside)),
-        }
+        return grid
 
 
 def main() -> int:
@@ -241,21 +290,14 @@ def main() -> int:
 
         product_path = OUTPUT_ROOT / "products" / f"{day}.tif"
         product_path.parent.mkdir(parents=True, exist_ok=True)
-        grid = None
         if args.force_download or not product_path.exists():
             grid = _mosaic_tiles(
                 [output_dir / f"{name}.tif" for name, *_ in quadrants],
                 product_path,
                 aoi_geojson,
             )
-        with rasterio.open(product_path) as product:
-            if grid is None:
-                grid = {
-                    "crs": product.crs.to_string() if product.crs else None,
-                    "transform": list(product.transform)[:6],
-                    "shape": [product.height, product.width],
-                    "aoi_center_pixels": int(np.count_nonzero(product.read(4) > 0)),
-                }
+        else:
+            grid = _cached_grid(product_path, aoi_geojson)
         manifest["dates"].append(
             {
                 "date": day,

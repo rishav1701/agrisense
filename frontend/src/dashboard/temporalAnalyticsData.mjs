@@ -98,7 +98,7 @@ export function validateTemporalView(view) {
 }
 
 /** Return a validated half-open date-window view without altering source data. */
-export function filterTemporalView(view, interval) {
+export function filterTemporalView(view, interval, seriesId = "") {
   validateTemporalView(view);
   const start = parseDate(interval?.start, "filter.start");
   const end = parseDate(interval?.end, "filter.end");
@@ -109,6 +109,7 @@ export function filterTemporalView(view, interval) {
     throw new TypeError("The filter interval must remain within the product interval.");
   }
   const series = view.series
+    .filter((item) => !seriesId || item.id === seriesId)
     .map((item) => ({
       ...item,
       samples: item.samples.filter((sample) => {

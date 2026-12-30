@@ -23,6 +23,67 @@ This checkpoint records the work advanced for `T-P2-SC-002` through `T-P5-SC-008
 - The machine-readable product inventory, grid transforms, time axes, masks, coverage fractions, source references, and limitations are in the ignored local file `data/cache/satellite-handoff/CON03_jurala_kharif2021_provisional_manifest.json`. Rebuild it with `python -m scripts.build_jurala_seasonal_manifest`.
 - Reproducible local acquisitions: `scripts/acquire_jurala_s1_stack.py`, `scripts/acquire_jurala_s2_stack.py`, `scripts/acquire_jurala_era5land.py`, and `scripts/acquire_tgrac_jurala_labels.py`. As of 2026-12-29, reproduce the exploratory fit with `python -m scripts.explore_jurala_crop_rf --labels-verified` only after the caches and acquisition manifests exist and a project reviewer has confirmed the current label source and use terms. The flag records caller attestation. It cannot establish label accuracy.
 
+### Rebuilding Sentinel-2 daily products offline (2026-12-29)
+
+After `python -m scripts.acquire_jurala_s2_stack` has written the acquisition manifest and all four tiles per date, run `python -m scripts.build_jurala_s2_products` from the repository root before building the seasonal manifest or sampling classifier features. This step uses Rasterio from `requirements-science.txt` and makes no provider requests. It writes one GeoTIFF per declared acquisition date under `data/cache/satellite-handoff/sentinel2/products/`. To verify a cache without replacing existing files, use `--output-dir data/cache/sentinel2-rebuild` with a fresh directory.
+
+The builder checks tile placement against the declared provisional EPSG:32643 grid at 20 m without resampling. It projects the configured boundary to that grid and includes pixels by center. Bands 1 and 2 are NDVI and EVI. Band 3 is 1 where both values are finite and the source flag is 1, or 0 for invalid observations inside the boundary. Both indices use -9999 for invalid observations. All three bands use -9999 outside the boundary. A date with zero valid pixels remains in the series. The output tags identify the UTC acquisition date, collection, acquisition manifest digest and boundary geometry digest. This step does not validate cloud screening or approve the grid.
+
+### Reproducing the windowed satellite stack (`T-P2-DE-005`)
+
+From the repository root, use the science environment and the daily products described above. Run `python -m scripts.build_jurala_seasonal_manifest --check-only` for the full seasonal inventory check, including weather. The stack builder itself needs only the configured boundary and the two satellite caches.
+
+Run `python -m scripts.build_jurala_satellite_stack` to check the satellite products and print valid pixel counts by variable and date without saving stacks. It reads 256 × 256 pixel windows by default and clips the last row and column of windows to the raster edges. It checks the two sensors against their acquisition manifests and each other before assembling the first window.
+
+To save the windows, choose a new directory and run `python -m scripts.build_jurala_satellite_stack --window-size 256 --cache-dir data/cache/jurala-satellite-windows`. The directory appears only after all windows and `index.json` have been written. The index lists each archive's stack ID, row and column offsets, height and width. Pass the ID and directory to `src.data.cache.read_observation_cache(stack_id, cache_dir=directory)` to load an individual window.
+
+Each window retains the study boundary, its own grid transform and shape, and independent Sentinel-1 and Sentinel-2 dates and masks. Dates without valid pixels remain in the arrays. Each variable's valid fraction uses all dates and all cells in the window, including those outside the boundary. The seasonal inventory uses only cells inside the boundary. This provisional assembly performs no resampling, interpolation, weather alignment or model inference. Grid and scientific acceptance remain open.
+
+### Reproducing the downloaded-grid weather cache (`T-P2-DE-006`)
+
+Run `python -m scripts.build_jurala_weather_cache` in the science environment from the repository root. It reads the configured boundary and the local acquisition manifest and daily GeoTIFFs in `data/cache/satellite-handoff/era5land/`. It reports source timestamps, missing dates and valid cell counts per variable without writing files or contacting Earth Engine.
+
+To save a stack, run `python -m scripts.build_jurala_weather_cache --cache-dir data/cache/jurala-weather` with a new directory. Load it with `src.data.cache.read_observation_cache("jurala-era5land-daily-v1", cache_dir="data/cache/jurala-weather")`. The original GeoTIFFs retain their source precision. The shared array format rounds values to float32, stores invalid cells as NaN and keeps independent boolean masks. A missing day has no row. A downloaded day with no valid observations retains its row. Valid fractions use all downloaded dates and the entire rectangular grid.
+
+The manifest separates the source projection and nominal pixel size from the downloaded grid transform and records the upstream resampling method. The cache uses the original UTC image timestamps and units. No spatial or temporal alignment with satellite observations, ET0 calculation or scientific acceptance is implied.
+
+### Preparing both observation caches together (`T-P3-IN-001`)
+
+From the repository root, use the science environment and the three local acquisition caches described above. After the Sentinel-2 daily mosaics are available, run this command to build a fresh inventory in memory and check the observation stacks without writing files.
+
+```bash
+python -m scripts.prepare_jurala_handoff
+```
+
+The report distinguishes absent weather dates from downloaded days with no cells valid across all variables. It also lists optical and radar dates with no usable pixels. Gaps remain visible and do not trigger interpolation. Preparation stops if the grids, dates, variable sources, weather units or valid-pixel counts disagree with the inventory. The command checks input filenames, sizes and modification times before and after assembly. Keep inputs unchanged during the run because this check cannot detect edits that preserve both size and modification time.
+
+To save the results, choose a new directory. The default satellite window size is 256 pixels per side.
+
+```bash
+python -m scripts.prepare_jurala_handoff --cache-dir data/cache/jurala-handoff --window-size 256
+```
+
+The directory appears after both stacks pass the checks and all files are written. Use `summary.json` for coverage and the weather stack ID, `inventory.json` for the source grids and per-date counts, and `satellite/index.json` for the window IDs and positions. Pass each ID to `src.data.cache.read_observation_cache` with the corresponding `satellite/` or `weather/` subdirectory as `cache_dir`. The existing seasonal inventory is left untouched.
+
+These provisional inputs retain separate grids and time axes. The command stops before scientific alignment, model inference or dashboard delivery.
+
+### Checking the classifier export (`T-P2-SC-002`)
+
+Run `python -m pytest -q tests/models/test_classification_export.py` from the repository root with the science dependencies installed. The tests use synthetic inputs in temporary directories. The pilot has no accepted crop map or independent accuracy results.
+
+The Python function `src.models.classification_export.predict_and_export_crop_raster` takes a fitted classifier, explicit model and feature versions, an ordered feature array, feature names, a validity mask and the `CON-03` manifest for that exact grid or window. Callers must verify that the feature derivation and geographic alignment match the intended study. Matching array dimensions cannot establish geographic registration. Process one prepared window at a time to limit memory use.
+
+Choose a new local output directory for each export. It appears only after all four files are written.
+
+| File | Contents |
+|---|---|
+| `classes.tif` | Estimated integer class IDs in the input CRS and affine grid. The nodata code is −1. Zero can be a valid class. |
+| `uncertainty.tif` | Two float32 bands containing uncalibrated maximum class probability and predictive entropy in nats. Both use NaN for missing cells. Neither measures accuracy. |
+| `observations.json` | The input `CON-03` manifest, including its source timelines and limitations. |
+| `manifest.json` | The `CON-04` result with relative raster paths, class definitions, training sources, split design, model and feature versions, and null evaluation metrics. |
+
+The GeoTIFF tags retain the input stack ID, feature order and training context. The adapter uses the existing classifier's mask and non-finite feature handling. It performs no training, feature selection, scientific validation or reprojection.
+
 ## Remaining evidence and coordination needed
 
 1. Member A review of the EPSG:32643/20 m satellite grid, S1 orbit/filter and ratio convention, ERA5 daily temporal convention and variable units, and the suitability of the SCL mask. No shared contract or scientific method is treated as approved by this checkpoint.
