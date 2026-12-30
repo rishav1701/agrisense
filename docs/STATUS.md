@@ -508,3 +508,20 @@ See [`docs/WORK_STATUS.md`](WORK_STATUS.md), [`docs/AOI_DECISION.md`](AOI_DECISI
 - `T-P2-AP-003` exports one in-area weather cell to the dashboard importer. The charts and CSV share the selected variable and date range. They preserve source timestamps, explicit gaps, quality warnings, display conversions and coarse-grid limitations.
 - `T-P2-DE-004` checks the raw candidate bands across all in-area cells. It separates missing days, masked values, inconsistent temperatures, non-finite values and suspect accumulations. Mean temperature and precipitation flags are reported separately. No ET₀ method or shared contract changed.
 - Software verification passed 68 targeted Python tests and 14 frontend unit tests, the production build, Ruff, Black and isort. The Python run emitted 101 warnings. The weather integration used labelled synthetic fixtures, including an export through the dashboard parser, date and variable filters, chart model and CSV serializer. The real Jurala cache was unavailable locally. Scientific review, derivation of normalized ET₀ inputs and validation remain open.
+
+## 54. Dashboard readiness-state hardening (historical branch, integrated 2026-12-30) — 2026-11-28
+
+- Hardened the browser's readiness handling: the UI now distinguishes loading, API-offline, readiness-unavailable, and reported software-capability states. A failed or malformed readiness response no longer leaves source rows displaying "Checking API" indefinitely.
+- This changes only application status presentation. It does not imply that providers or observations are connected, and producer-backed map/chart integration remains dependent on compatible producer handoffs.
+- Original branch verification (2026-11-28): Python suite passes (101 tests and 12 subtests); frontend suite passes (12 tests); TypeScript/Vite production build succeeds; Ruff and `git diff --check` pass.
+
+## 55. Earlier weather acquisition work integrated — 2026-12-30
+
+- Preserved the December 13 branch's native-grid ERA5-Land JSON acquisition helper and mocked tests, GEE guide, and source daily-aggregation clarification. The optional JSON path is separate from the existing GeoTIFF-based offline handoff, and no live acquisition or ET0 computation was run for this merge.
+- The older milestone/ownership wording is superseded by DEC-15 and the more recent checkpoints, retained in Git history. No later status or governance rules were reverted.
+
+## 56. Consolidated branch verification — 2026-12-30
+
+- Pulled the current pilot integration and combined the four diverged feature heads (spatial holdout metrics, desktop/mobile dashboard tests, readiness-state hardening, and earlier raw native-grid weather export). Retained DEC-15 and current checkpoints when resolving obsolete documentation conflicts. No feature branch, committed history, or source cache was removed. The old weather acquisition path received mocked software checks only.
+- Windows verification: 278 Python tests and 15 subtests passed (260 pending-deprecation warnings, mostly Rasterio/Affine); the successful rerun used a fresh ignored project-local pytest temporary directory after default temporary-directory setup errors. All 14 frontend unit tests, the production build, and 10 Chromium/Edge desktop/mobile browser checks passed, including a new malformed-readiness/recovery regression. Ruff, pip check, Git diff checks, and the loopback dashboard/API smoke test passed. No live provider request was performed.
+- Rebuilt a separate ignored weather cache from the existing 57 daily ERA5-Land products without acquiring or changing source data. Offline ET0 input audit: 285 expected cell-days, 285 unflagged candidate cell-days, zero absent, candidate-flagged or context-flagged cell-days, missing UTC days or missing bands. This checks candidate inputs at their coarse source grid; no ET0, crop accuracy, phenology, moisture stress, water balance or irrigation advice was computed or validated. Grid/time convention and independent labels remain open.

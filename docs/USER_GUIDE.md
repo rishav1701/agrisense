@@ -29,6 +29,19 @@ Start the API and served frontend in a separate step.
 
 Open `http://127.0.0.1:8000`. For frontend hot reload, run `npm run dev` from `frontend` and the API in a second terminal. Vite proxies `/api` calls to the local API.
 
+## Check the dashboard in a browser
+
+After the setup above, run the optional Playwright suite from the repository root. It rebuilds the app, starts its own local API on port 8765 using the project's `.venv`, and stops the server when the tests finish. Leave that port free. With Microsoft Edge installed, run these commands in PowerShell.
+
+```powershell
+$env:PLAYWRIGHT_CHANNEL = "msedge"
+npm.cmd --prefix frontend run test:browser
+```
+
+For installed Google Chrome, set the channel to `"chrome"`. To use Playwright's default Chromium instead, start a new shell with no channel set, run `npm.cmd --prefix frontend exec -- playwright install chromium` once, then run the same test command.
+
+The tests run headlessly with desktop and emulated mobile viewports. They exercise a synthetic GeoJSON upload, zoom and reset, date validation, temporal JSON imports, chart gaps, filtering, CSV downloads and recovery from invalid inputs. A 320-pixel layout check covers long filenames and identifiers. Failure screenshots are local to `frontend/node_modules/.cache/agrisense-browser-tests/`. The fixtures contain no pilot data.
+
 ## Validate a study-area request
 
 1. Upload a GeoJSON `Polygon` or `MultiPolygon` boundary you are authorized to use. Coordinates must be longitude/latitude in EPSG:4326 order and rings must be closed. The preview supports zoom in, zoom out, and fit-to-boundary controls; it is not a basemap or a scientific map layer.

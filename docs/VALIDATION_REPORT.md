@@ -21,6 +21,16 @@ This support is insufficient to evaluate the intended multiclass classifier: fou
 
 A read-only query of TGRAC's separate Rabi 2023 month layers found four crop-stage/crop-label records in the pilot polygon (three Paddy, one Chillies). They are not used for a metric: they are from another season, the layer has no separate field-observation date (`CreationDate` is database metadata), their source lineage and positional accuracy are undocumented, and no accepted Rabi 2023 inference stack exists. This is a lead for a future cross-season check if its observation-date semantics and data-use terms are confirmed, not an independent validation result.
 
+### Spatial holdout software checks (2026-12-29)
+
+The Jurala classification evaluation remains **insufficient evidence**. No pilot data were scored. The [software tests](../tests/evaluation/test_metrics.py) use synthetic examples only. Run `python -m pytest -q tests/evaluation/test_metrics.py` with the science dependencies installed to include the comparison against scikit-learn.
+
+The [evaluator](../src/evaluation/metrics.py) implements the classification measures listed in the [execution plan](EXECUTION_PLAN.md) and [project overview](PROJECT_OVERVIEW.md). It accepts one reviewed spatial fold at a time, with one matched prediction per reference sample. The caller must provide the independent source, a `CON-04` result whose split design describes the fold, and all spatial groups used for fitting, tuning or model selection. Group IDs must use the same geographic definitions across partitions.
+
+The software rejects overlapping development groups, reused training source IDs or exact source URIs, duplicate sample IDs, nodata, unknown classes and missing reference support for any declared class. An invalid pair stops scoring for the fold. Any exclusion or coverage decision needs separate review. The caller's independence declaration and these checks cannot establish actual source lineage, positional accuracy, adequate sample size or geographic separation.
+
+The confusion matrix follows the declared class order, with reference classes in rows and predicted classes in columns. Overall accuracy, unweighted Cohen's kappa and macro F1 use the whole fold's support count. Per-class F1 uses the reference row count for support. Each metric carries its source and split references. The evaluator leaves the original result unchanged. Held-out seasons and unseen regions require separate evidence and cannot be inferred from this spatial check.
+
 ## Stress comparison and uncertainty (`T-P5-SC-008`)
 
 No false-alarm comparison or measured uncertainty analysis is reported. The pilot has no independent local moisture-stress or irrigation reference, no accepted stress method or thresholds, and no accepted stress output. `DEC-14` defers moisture-stress validation and irrigation advice for this pilot. Crop-classification holdouts are not a substitute for stress evidence.
