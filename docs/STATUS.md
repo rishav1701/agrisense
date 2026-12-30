@@ -508,3 +508,9 @@ See [`docs/WORK_STATUS.md`](WORK_STATUS.md), [`docs/AOI_DECISION.md`](AOI_DECISI
 - `T-P2-AP-003` exports one in-area weather cell to the dashboard importer. The charts and CSV share the selected variable and date range. They preserve source timestamps, explicit gaps, quality warnings, display conversions and coarse-grid limitations.
 - `T-P2-DE-004` checks the raw candidate bands across all in-area cells. It separates missing days, masked values, inconsistent temperatures, non-finite values and suspect accumulations. Mean temperature and precipitation flags are reported separately. No ET₀ method or shared contract changed.
 - Software verification passed 68 targeted Python tests and 14 frontend unit tests, the production build, Ruff, Black and isort. The Python run emitted 101 warnings. The weather integration used labelled synthetic fixtures, including an export through the dashboard parser, date and variable filters, chart model and CSV serializer. The real Jurala cache was unavailable locally. Scientific review, derivation of normalized ET₀ inputs and validation remain open.
+
+## 54. Dashboard readiness-state hardening (historical branch, integrated 2026-12-30) — 2026-11-28
+
+- Hardened the browser's readiness handling: the UI now distinguishes loading, API-offline, readiness-unavailable, and reported software-capability states. A failed or malformed readiness response no longer leaves source rows displaying "Checking API" indefinitely.
+- This changes only application status presentation. It does not imply that providers or observations are connected, and producer-backed map/chart integration remains dependent on compatible producer handoffs.
+- Original branch verification (2026-11-28): Python suite passes (101 tests and 12 subtests); frontend suite passes (12 tests); TypeScript/Vite production build succeeds; Ruff and `git diff --check` pass.
