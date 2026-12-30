@@ -141,3 +141,18 @@ test("long filenames and source identifiers fit without horizontal page scrollin
   await clear.click();
   await expect(page.getByText("No temporal product loaded")).toBeVisible();
 });
+
+test("reports malformed readiness and recovers on refresh", async ({ page }) => {
+  await page.route("**/api/readiness", (route) => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({ status: "foundation", capabilities: { invalid: "yes" }, limitations: [] }),
+  }));
+  await page.reload();
+  await expect(page.locator(".data-status small")).toContainText("readiness unavailable");
+  await expect(page.locator(".source-pill").first()).toHaveText("Readiness unavailable");
+  await page.unroute("**/api/readiness");
+  await page.getByRole("button", { name: "Check API status" }).click();
+  await expect(page.locator(".data-status small")).toContainText("sources not connected");
+  await expect(page.locator(".source-pill").first()).toHaveText("Software only");
+});
