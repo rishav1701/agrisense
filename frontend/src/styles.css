@@ -37,10 +37,11 @@
 .temporal-import-button:hover{border-color:var(--green);color:var(--green)}
 .temporal-import-button input{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;clip-path:inset(50%)}
 .temporal-import-button:focus-within{outline:3px solid #b9ddcb;outline-offset:2px}
-.temporal-clear{flex:0 0 auto}
+.temporal-clear{flex:0 1 auto;max-width:100%;overflow-wrap:anywhere;text-align:left;min-height:38px}
 .temporal-import-error{flex-basis:100%;margin:0}
 .temporal-series-card{margin:14px 0;padding:16px;border:1px solid var(--line);border-radius:10px;background:#fff}
 .temporal-series-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.temporal-series-heading>div,.temporal-limitations{overflow-wrap:anywhere}
 .temporal-series-heading h3,.stage-transition-list h3{margin:0;color:var(--ink);font:700 13px Manrope,sans-serif}
 .temporal-series-detail{display:block;margin-top:4px;color:var(--muted);font-size:10px}
 .temporal-status{padding:4px 7px;border-radius:5px;background:#eff3ef;color:#617267;font-size:9px;text-transform:capitalize}
